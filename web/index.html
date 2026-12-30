@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bootik: OS yang pas buat komputermu</title>
+<meta name="theme-color" content="#d8e7ed">
+<meta name="description" content="Pilih spek dan kebiasaan pakaimu, langsung ketemu distro Linux atau OS yang cocok, lengkap dengan alasannya.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="css/dasar.css" rel="stylesheet">
+<link href="css/hero.css" rel="stylesheet">
+<link href="css/form.css" rel="stylesheet">
+<link href="css/laci.css" rel="stylesheet">
+<link href="css/hasil.css" rel="stylesheet">
+<link href="css/layar-kecil.css" rel="stylesheet">
+</head>
+<body>
+<p class="perlu-server" id="perluServer" hidden>Halaman ini perlu dibuka lewat server, bukan klik dua kali. Jalankan <code>npx serve web</code> di folder proyeknya, atau pakai backend-nya. Caranya ada di README.</p>
+<script>if (location.protocol === "file:") document.getElementById("perluServer").hidden = false;</script>
+
+<header class="hero">
+  <div class="container-xl">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6">
+        <p class="merek">Bootik</p>
+        <h1>Komputermu enaknya dipasang OS apa?</h1>
+        <p class="lead">Isi spek dan kebiasaan pakaimu. Layar di gambar ini langsung berubah jadi OS yang paling cocok.</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <a class="btn btn-dark btn-lg" href="#isi">Isi spekku</a>
+          <button class="btn btn-outline-dark btn-lg" id="deteksi" type="button">Baca dari perangkat ini</button>
+        </div>
+        <p class="pesan" id="pesanDeteksi" role="status"></p>
+        <div class="calon" id="kandidat" hidden></div>
+        <p class="mb-2 fw-semibold" id="labelContoh">Atau mulai dari contoh</p>
+        <div class="d-flex flex-wrap gap-2" role="group" aria-labelledby="labelContoh">
+          <button class="contoh" type="button" data-contoh="lama">Komputer lama 4 GB</button>
+          <button class="contoh" type="button" data-contoh="kuliah">Buat kuliah</button>
+          <button class="contoh" type="button" data-contoh="gaming">PC gaming</button>
+          <button class="contoh" type="button" data-contoh="jadul">Netbook jadul</button>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <svg id="komputer" viewBox="0 0 640 600" role="img" aria-labelledby="judulKomputer">
+          <title id="judulKomputer">Komputer yang menampilkan OS rekomendasi</title>
+          <ellipse cx="320" cy="580" rx="312" ry="18" fill="#b9ced6"/>
+          <g id="badanPc" style="display:none">
+            <path d="M178 270H254L262 352H170Z" fill="#3a6b7c"/>
+            <rect x="126" y="350" width="180" height="16" rx="8" fill="#204552"/>
+            <rect x="8" y="428" width="318" height="122" rx="14" fill="#5b8a9a"/>
+            <g id="tombolPc" fill="#204552"></g>
+            <rect x="346" y="444" width="56" height="94" rx="28" fill="#5b8a9a"/>
+            <rect x="370" y="458" width="8" height="24" rx="4" fill="#204552"/>
+            <rect x="440" y="562" width="44" height="18" rx="5" fill="#204552"/>
+            <rect x="572" y="562" width="44" height="18" rx="5" fill="#204552"/>
+            <rect x="424" y="34" width="208" height="534" rx="18" fill="#5b8a9a"/>
+            <rect x="442" y="84" width="172" height="298" rx="12" fill="#1d2b31"/>
+            <g fill="#204552" stroke="#5b8a9a" stroke-width="5">
+              <circle cx="528" cy="158" r="54"/>
+              <circle cx="528" cy="308" r="54"/>
+            </g>
+            <g stroke="#5b8a9a" stroke-width="9" stroke-linecap="round">
+              <path d="M528 122V194M492 158H564M528 272V344M492 308H564"/>
+            </g>
+            <circle cx="528" cy="158" r="12" fill="#ddb27d"/>
+            <circle cx="528" cy="308" r="12" fill="#ddb27d"/>
+            <circle cx="602" cy="60" r="9" fill="#ddb27d"/>
+            <rect x="446" y="55" width="62" height="10" rx="5" fill="#204552"/>
+          </g>
+          <g id="monitor">
+            <rect x="44" y="4" width="552" height="350" rx="20" fill="#1d2b31"/>
+            <g id="layar"></g>
+          </g>
+          <g id="badanLaptop">
+            <rect x="60" y="350" width="520" height="16" fill="#204552"/>
+            <path d="M48 364H592L632 562Q636 582 616 582H24Q4 582 8 562Z" fill="#5b8a9a"/>
+            <path d="M8 562Q4 582 24 582H616Q636 582 632 562L630 556H10Z" fill="#3a6b7c"/>
+            <g id="tombol" fill="#204552"></g>
+            <rect x="250" y="480" width="150" height="66" rx="8" fill="#4c7a8a"/>
+          </g>
+          <g id="stiker" transform="rotate(-3 130 510)"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="isi" id="isi">
+    <div class="container-xl">
+      <div class="judul-baris">
+        <h2>Spek komputermu</h2>
+        <button class="btn btn-link px-0" type="button" data-bs-toggle="collapse" data-bs-target="#caraCek" aria-expanded="false" aria-controls="caraCek">Cara cek spek</button>
+      </div>
+      <div class="collapse" id="caraCek">
+        <div class="bantuan">
+          <p><strong>Windows:</strong> tekan Ctrl + Shift + Esc, buka tab Performa. RAM, prosesor, jenis disk, dan GPU ada di situ semua.</p>
+          <p class="mb-0"><strong>Linux:</strong> jalankan <code>free -h</code> buat RAM, <code>lscpu</code> buat prosesor, <code>lsblk -d -o NAME,SIZE,ROTA</code> buat disk (ROTA 1 berarti HDD), dan <code>lspci | grep -i vga</code> buat GPU.</p>
+        </div>
+      </div>
+
+      <details class="tempel" id="tempel">
+        <summary>Isi otomatis dengan tempel spek</summary>
+        <ol>
+          <li>Pilih sistem yang sedang jalan di komputer itu.
+            <div class="d-flex flex-wrap gap-2 mt-2" role="group" aria-label="Sistem yang sedang jalan">
+              <button type="button" class="sistem" data-sistem="windows" aria-pressed="true">Windows</button>
+              <button type="button" class="sistem" data-sistem="linux" aria-pressed="false">Linux</button>
+            </div></li>
+          <li><span id="caraBuka"></span>
+            <pre id="perintah" tabindex="0"></pre>
+            <button type="button" class="btn btn-dark" id="salinPerintah">Salin perintah</button></li>
+          <li><label for="teksSpek">Tempel hasilnya di sini. Spek dari toko online juga bisa.</label>
+            <textarea class="form-control" id="teksSpek" rows="5" spellcheck="false" placeholder="Contoh: Ryzen 5 4650U, RAM 16 GB, SSD 512 GB"></textarea></li>
+        </ol>
+        <p class="info" id="pesanTempel" role="status"></p>
+        <p class="aman">Perintahnya cuma membaca spek, tanpa nomor seri dan tanpa mengubah apa pun. Teksnya dibaca di browsermu dan nggak dikirim ke mana-mana.</p>
+      </details>
+
+      <form id="form" autocomplete="off">
+        <div class="tiga-kotak">
+          <button type="button" class="kotak" id="kotakCpu" aria-haspopup="dialog">
+            <span class="label">Prosesor</span><strong id="tampilCpu"></strong><small id="subCpu"></small><span class="ganti">Ganti</span></button>
+          <button type="button" class="kotak" id="kotakGpu" aria-haspopup="dialog">
+            <span class="label">Grafis bawaan prosesor</span><strong id="tampilGpu"></strong><small id="subGpu"></small><span class="ganti">Ganti</span></button>
+          <button type="button" class="kotak" id="kotakGpu2" aria-haspopup="dialog">
+            <span class="label" id="labelGpu2"></span><strong id="tampilGpu2"></strong><small id="subGpu2"></small><span class="ganti" id="gantiGpu2"></span></button>
+        </div>
+        <div class="form-check form-switch mt-3" id="kotak32">
+          <input class="form-check-input" type="checkbox" role="switch" id="bit32">
+          <label class="form-check-label" for="bit32">Prosesornya 32-bit</label>
+        </div>
+        <p class="info" id="infoCpu" role="status"></p>
+        <p class="info" id="infoGpu" role="status"></p>
+        <div class="row gx-lg-5">
+          <fieldset class="col-lg-6"><legend>RAM</legend><div class="opsi empat" data-grup="ram"></div></fieldset>
+          <fieldset class="col-lg-6"><legend>Disk</legend>
+            <div class="opsi dua" data-grup="tipeDisk"></div>
+            <div class="geser besar"><label for="disk">Kapasitas</label><output for="disk" id="kataDisk"></output><input type="range" id="disk" min="0" step="1"></div>
+          </fieldset>
+        </div>
+
+        <h2 class="mt-5">Kebiasaan pakaimu</h2>
+        <fieldset><legend>Seberapa sering dipakai buat ini?</legend><div class="deret" data-grup="guna"></div></fieldset>
+        <fieldset><legend>Seberapa butuh aplikasi ini?</legend>
+          <p class="petunjuk">Cuma yang “Wajib” yang bisa mencoret OS. Lewati kalau nggak ada.</p>
+          <div class="deret" data-grup="wajib"></div></fieldset>
+        <fieldset><legend>Game yang mau dimainkan</legend>
+          <div class="deret" id="daftarGame"></div>
+          <button type="button" class="btn btn-outline-dark mt-2" id="tambahGame" aria-haspopup="dialog">Tambah game</button></fieldset>
+        <fieldset id="kotakSikap"><legend>Kalau aplikasinya nggak ada versi Linux?</legend><div class="opsi tiga-lebar" data-grup="sikap"></div></fieldset>
+        <fieldset><legend>Tampilan desktop yang kamu suka</legend><div class="opsi bebas" data-grup="gaya"></div></fieldset>
+        <fieldset class="mb-0"><legend>Pengalamanmu dengan Linux</legend><div class="opsi bebas" data-grup="level"></div></fieldset>
+      </form>
+    </div>
+  </section>
+
+  <section class="hasil" id="hasil">
+    <div class="container-xl">
+      <p class="kompromi" id="kompromi" hidden>Nggak ada OS yang bisa memenuhi semua aplikasi wajibmu di mesin ini. Ini pilihan yang paling mendekati.</p>
+      <div class="row g-4 g-lg-5">
+        <div class="col-lg-7">
+          <p class="mb-1">Paling cocok buatmu</p>
+          <h2 id="namaJuara" aria-live="polite"></h2>
+          <p class="sip" id="sipJuara"></p>
+          <button type="button" class="kotak" id="kotakEdisi" aria-haspopup="dialog">
+            <span class="label">Tampilan desktop</span><strong id="tampilEdisi"></strong><small id="subEdisi"></small><span class="ganti" id="gantiEdisi"></span></button>
+          <p class="kini" id="osKini"></p>
+          <ul class="tanda plus" id="plusJuara"></ul>
+          <ul class="tanda minus" id="minusJuara"></ul>
+          <details class="rincian"><summary><span>Skor <span id="skorJuara"></span> dari 100, lihat hitungannya</span></summary><ul id="rincian"></ul></details>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-warning btn-lg" id="unduh" target="_blank" rel="noopener">Buka situs resminya</a>
+            <button class="btn btn-outline-light btn-lg" id="salin" type="button">Salin hasil</button>
+            <button class="btn btn-outline-light btn-lg" id="bagi" type="button" hidden>Simpan dan bagikan</button>
+          </div>
+          <p class="bagi" id="pesanBagi" role="status"></p>
+        </div>
+        <div class="col-lg-5">
+          <div class="upgrade">
+            <h3>Kalau speknya di-upgrade</h3>
+            <div id="upgrade"></div>
+          </div>
+          <dl class="syarat"><dt>Rilis</dt><dd id="rilisJuara"></dd><dt>Syarat minimum</dt><dd><span id="syaratJuara"></span> <span id="sumberJuara"></span></dd><dt>Yang perlu kamu tahu</dt><dd id="catatJuara"></dd></dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplikasi" id="aplikasi" hidden>
+    <div class="container-xl">
+      <h2 id="judulAplikasi"></h2>
+      <p id="tawaran"></p>
+      <div id="isiAplikasi"></div>
+      <div id="isiGame"></div>
+    </div>
+  </section>
+
+  <section class="lain">
+    <div class="container-xl">
+      <div class="row gy-5 gx-lg-5">
+        <div class="col-lg-7">
+          <h2>Pilihan lain yang masuk</h2>
+          <div class="accordion accordion-flush" id="daftar"></div>
+          <button class="btn btn-outline-dark mt-3" id="semua" type="button"></button>
+        </div>
+        <div class="col-lg-5">
+          <h2>Dicoret, dan alasannya</h2>
+          <ul class="gugur" id="gugur"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pasang">
+    <div class="container-xl">
+      <h2>Sebelum dipasang</h2>
+      <ol class="langkah">
+        <li><h3>Salin datamu dulu</h3><p>Pindahkan foto dan dokumen ke disk lain atau cloud. Salah pilih partisi bisa menghapus semuanya.</p></li>
+        <li><h3>Unduh dari situs resmi</h3><p>Jangan ambil file ISO dari tautan acak. Kalau situsnya menyediakan checksum, cocokkan.</p></li>
+        <li><h3>Tulis ke flashdisk</h3><p>Pakai Rufus, Ventoy, atau balenaEtcher. Siapkan flashdisk 8 GB ke atas, isinya bakal terhapus.</p></li>
+        <li><h3 id="cobaJudul"></h3><p id="cobaIsi"></p></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container-xl">
+    <details>
+      <summary>Dari mana skornya?</summary>
+      <p>Setiap OS mulai dari 30 poin. Pemakaian menyumbang sampai 45 poin, RAM sampai 15, sisanya dari prosesor, kartu grafis, jenis disk, dan pengalaman. Yang dipakai tiap hari dihitung tiga kali lebih berat dari yang jarang. Aplikasi dan game dicarikan jalan keluarnya satu per satu, dan makin ribet jalannya makin besar potongannya. Distro yang punya banyak edisi dinilai per edisi, lalu diambil yang terbaik. OS yang nggak lolos syarat minimum langsung dicoret. Syarat OS diambil dari situs resminya, syarat game dari Steam dan situs penerbitnya, dan status anti-cheat dari Are We Anti-Cheat Yet. Versi terbaru tiap OS dari endoflife.date. Nilai pemakaian, batas RAM yang lega, dan perbandingan kekuatan prosesor serta kartu grafis adalah penilaian pembuat, jadi “lancar” di sini berarti memenuhi spek yang disarankan, bukan jaminan FPS. Angka RAM tiap desktop dari pengujian ComputingForGeeks di Ubuntu 26.04.1. Semua dihitung di browsermu. Pilihanmu baru dikirim ke server kalau kamu menekan “Simpan dan bagikan”, dan nama perangkatmu nggak ikut.</p>
+    </details>
+    <p class="mb-0"><span id="asalData"></span> Dukungan perangkat bisa beda di tiap mesin, jadi tetap cek situs resminya sebelum memasang.</p>
+  </div>
+</footer>
+
+<div class="offcanvas offcanvas-end laci" tabindex="-1" id="laci" aria-labelledby="judulLaci">
+  <div class="offcanvas-header"><h2 id="judulLaci"></h2><button type="button" class="btn btn-dark" data-bs-dismiss="offcanvas" id="tutupLaci">Tutup</button></div>
+  <div class="cari" id="kotakCari"><label for="cariLaci" id="labelCari"></label><input type="search" class="form-control" id="cariLaci" autocomplete="off" spellcheck="false"></div>
+  <div class="offcanvas-body" id="isiLaci"></div>
+</div>
+
+<a class="bar-hasil" id="bar" href="#hasil"><span><small>Paling cocok</small><strong id="barNama"></strong></span><span class="lihat">Lihat alasannya</span></a>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

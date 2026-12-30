@@ -1,0 +1,845 @@
+[
+ {
+  "id": "genshin",
+  "nama": "Genshin Impact",
+  "grup": "Gacha",
+  "ram": 8,
+  "disk": 110,
+  "gpu": "NVIDIA GeForce GTX 1050 / Intel Iris Xe",
+  "lewat": "dwproton",
+  "catat": "Proton bawaan Steam versi 10 ke atas bisa jadi cadangan. Setelah update besar kadang macet beberapa hari. HoYoverse nggak pernah resmi mendukung Linux, dan pada Agustus 2025 sempat ada laporan akun diblokir, jadi pertimbangkan risikonya.",
+  "aac": "Genshin Impact",
+  "aacStatus": "Running",
+  "cpu": "Intel Core i5 gen 6",
+  "saran": {
+   "ram": 16,
+   "disk": 150,
+   "cpu": "Intel Core i7 gen 7 / AMD Ryzen 5000",
+   "gpu": "NVIDIA GeForce GTX 1060 6 GB"
+  },
+  "situs": "https://support.hoyoverse.com/hc/en-us/articles/52089402685593-What-are-the-system-requirements-to-play-Genshin-Impact"
+ },
+ {
+  "id": "hsr",
+  "nama": "Honkai: Star Rail",
+  "grup": "Gacha",
+  "ram": 8,
+  "disk": 60,
+  "gpu": "NVIDIA GeForce GTX 1050",
+  "lewat": "dwproton",
+  "catat": "Jalan tanpa akal-akalan sejak DW-Proton 11.0-10. HoYoverse nggak resmi mendukung Linux.",
+  "aac": "Honkai Star Rail",
+  "aacStatus": "Broken",
+  "cpu": "Intel Core i5-4460",
+  "saran": {
+   "ram": 16,
+   "disk": 60,
+   "cpu": "Intel Core i7-9700",
+   "gpu": "NVIDIA GeForce GTX 1060"
+  },
+  "situs": "https://www.hoyolab.com/article/46428208"
+ },
+ {
+  "id": "zzz",
+  "nama": "Zenless Zone Zero",
+  "grup": "Gacha",
+  "ram": 8,
+  "disk": 75,
+  "gpu": "GeForce GTX970",
+  "lewat": "dwproton",
+  "catat": "Ada di Steam. Tanpa DW-Proton, anti-cheat-nya dilaporkan sering crash.",
+  "steam": 4162040,
+  "protondb": "gold",
+  "aac": "Zenless Zone Zero",
+  "aacStatus": "Running",
+  "cpu": "i5 Intel Core (7th Gen)",
+  "saran": {
+   "ram": 8,
+   "disk": 75,
+   "cpu": "i7 Intel Core (10th Gen)",
+   "gpu": "GeForce GTX1660"
+  }
+ },
+ {
+  "id": "wuwa",
+  "nama": "Wuthering Waves",
+  "grup": "Gacha",
+  "ram": 16,
+  "disk": 150,
+  "gpu": "NVIDIA GeForce GTX 1060/AMD Radeon RX 570/Intel ARC A380",
+  "lewat": "dwproton",
+  "catat": "Ada di Steam. DW-Proton 11.0-20 memperbaiki masalah setelah update 4.0.",
+  "steam": 3513350,
+  "protondb": "gold",
+  "aac": "Wuthering Waves",
+  "aacStatus": "Running",
+  "cpu": "Intel Core i5 (9th Gen) / Ryzen 2700",
+  "saran": {
+   "ram": 32,
+   "disk": 150,
+   "cpu": "Intel Core i7 (9th Gen) / Ryzen 3700",
+   "gpu": "NVIDIA GeForce RTX 2060/AMD Radeon RX 5700XT/intel ARC A750"
+  }
+ },
+ {
+  "id": "hi3",
+  "nama": "Honkai Impact 3rd",
+  "grup": "Gacha",
+  "ram": 8,
+  "disk": 15,
+  "gpu": "NVIDIA GeForce GTX 660 or AMD Radeon HD 7870",
+  "lewat": "dwproton",
+  "catat": "Dilaporkan jalan dengan DW-Proton, tapi paling rewel di antara game HoYoverse.",
+  "steam": 1671200,
+  "protondb": "bronze",
+  "aac": "Honkai Impact 3rd",
+  "aacStatus": "Broken",
+  "cpu": "Intel Core i3-6100 or AMD FX-6300",
+  "saran": {
+   "ram": 8,
+   "disk": 15,
+   "cpu": "Intel Core i5-8400 or AMD Ryzen R5-1600",
+   "gpu": "NVIDIA GeForce GTX 1060 or AMD Radeon RX 480"
+  }
+ },
+ {
+  "id": "nikke",
+  "nama": "NIKKE",
+  "grup": "Gacha",
+  "ram": 8,
+  "disk": null,
+  "gpu": "NVIDIA GeForce GTX 750 Ti",
+  "lewat": "dwproton",
+  "catat": "Termasuk game yang jadi fokus DW-Proton.",
+  "aac": "Nikke: Goddess of Victory",
+  "aacStatus": "Running",
+  "cpu": "Intel Core i3",
+  "saran": {},
+  "kira": [
+   33,
+   60
+  ]
+ },
+ {
+  "id": "nte",
+  "nama": "Neverness to Everness",
+  "grup": "Gacha",
+  "ram": 16,
+  "disk": 110,
+  "gpu": "NVIDIA GeForce GTX 1660 / AMD Radeon RX 5600 / Qualcomm Adreno X1 GPU",
+  "lewat": "dwproton",
+  "catat": "Launcher-nya butuh tambalan yang ada di DW-Proton.",
+  "aac": "Neverness to Everness",
+  "aacStatus": "Running",
+  "steam": 4508340,
+  "protondb": "gold",
+  "cpu": "Intel Core i7-10700 (10th Gen) / Snapdragon X",
+  "saran": {
+   "ram": 32,
+   "disk": 110,
+   "cpu": "Intel Core i7-12700 (12th Gen) / Snapdragon X2 Elite",
+   "gpu": "NVIDIA GeForce RTX 3060 / AMD Radeon RX 6700 / Qualcomm Adreno X2 GPU"
+  }
+ },
+ {
+  "id": "pgr",
+  "nama": "Punishing: Gray Raven",
+  "grup": "Gacha",
+  "ram": 8,
+  "disk": 50,
+  "gpu": "NVIDIA GeForce GTX 660 / AMD Radeon HD 7870",
+  "lewat": "dwproton",
+  "catat": "Jalan di Wine-Staging 10.5 ke atas.",
+  "aac": "Punishing: Gray Raven",
+  "aacStatus": "Running",
+  "steam": 4125930,
+  "protondb": "gold",
+  "cpu": "Intel i5-8400 / AMD Ryzen 5-1600",
+  "saran": {
+   "ram": 16,
+   "disk": 50,
+   "cpu": "Intel Core i5 8400 / AMD Ryzen R5-1600",
+   "gpu": "NVIDIA GeForce RTX 1060/AMD Radeon RX 480"
+  }
+ },
+ {
+  "id": "umamusume",
+  "nama": "Umamusume: Pretty Derby",
+  "grup": "Gacha",
+  "ram": 8,
+  "disk": 11,
+  "gpu": "GeForce GTX 750Ti / Radeon R7 250X",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 3224770,
+  "protondb": "platinum",
+  "cpu": "Core i3-4360 / AMD A8-7650K",
+  "saran": {},
+  "kira": [
+   18,
+   45
+  ]
+ },
+ {
+  "id": "nikki",
+  "nama": "Infinity Nikki",
+  "grup": "Gacha",
+  "ram": 16,
+  "disk": 60,
+  "gpu": "GTX 1060/RX 590/Intel Arc A380",
+  "lewat": "blokir",
+  "catat": "Cuma jalan di Steam Deck dengan SteamOS, distro lain ditolak.",
+  "aac": "Infinity Nikki",
+  "aacStatus": "Broken",
+  "steam": 3164330,
+  "protondb": "silver",
+  "cpu": "i5-6600/R5 1500X",
+  "saran": {
+   "ram": 16,
+   "disk": 60,
+   "cpu": "i7-6700/R5 2600",
+   "gpu": "RTX 2060/RTX 3050 Laptop/RX 5700 XT/Intel Arc A580"
+  }
+ },
+ {
+  "id": "valorant",
+  "nama": "Valorant",
+  "grup": "Kompetitif",
+  "ram": 4,
+  "disk": 30,
+  "gpu": "Intel HD 4000 / AMD Radeon R5 220",
+  "lewat": "blokir",
+  "catat": "Anti-cheat Vanguard nggak punya versi Linux dan menolak mesin virtual.",
+  "aac": "Valorant",
+  "aacStatus": "Denied",
+  "catatWin": "Di Windows 11 wajib TPM 2.0 dan Secure Boot aktif.",
+  "cpu": "Intel Core i3-540 / AMD Athlon 200GE",
+  "saran": {
+   "ram": 4,
+   "disk": 30,
+   "cpu": "Intel Core i3-4150 / AMD Ryzen 3 1200",
+   "gpu": "NVIDIA GeForce GT 730 / AMD Radeon R7 240"
+  },
+  "situs": "https://support-valorant.riotgames.com/hc/en-us/articles/360044136134-Minimum-Recommended-PC-Specs"
+ },
+ {
+  "id": "lol",
+  "nama": "League of Legends",
+  "grup": "Kompetitif",
+  "ram": 2,
+  "disk": 16,
+  "gpu": "GeForce 400 Series / AMD HD 6570 / Intel HD 4600",
+  "lewat": "blokir",
+  "catat": "Anti-cheat Vanguard nggak punya versi Linux.",
+  "aac": "League of Legends",
+  "aacStatus": "Denied",
+  "cpu": "Intel Core i3-530 / AMD FX-4100",
+  "saran": {
+   "ram": 4,
+   "disk": 16,
+   "cpu": "Intel Core i5-8250U / AMD Ryzen 3 1200",
+   "gpu": "GeForce 560 / AMD Radeon HD 6950 / Intel UHD 630"
+  },
+  "situs": "https://support.riotgames.com/en-us/league-of-legends/performance/minimum-and-recommended-system-requirements-league-of-legends/"
+ },
+ {
+  "id": "pubg",
+  "nama": "PUBG: Battlegrounds",
+  "grup": "Kompetitif",
+  "ram": 8,
+  "disk": 40,
+  "gpu": "NVIDIA GeForce GTX 960 2GB / AMD Radeon R7 370 2GB",
+  "lewat": "blokir",
+  "catat": "Anti-cheat BattlEye-nya nggak diaktifkan buat Linux.",
+  "steam": 578080,
+  "protondb": "borked",
+  "aac": "PUBG: Battlegrounds",
+  "aacStatus": "Broken",
+  "cpu": "Intel Core i5-4430 / AMD FX-6300",
+  "saran": {
+   "ram": 16,
+   "disk": 50,
+   "cpu": "Intel Core i5-6600K / AMD Ryzen 5 1600",
+   "gpu": "NVIDIA GeForce GTX 1060 3GB / AMD Radeon RX 580 4GB"
+  }
+ },
+ {
+  "id": "fortnite",
+  "nama": "Fortnite",
+  "grup": "Kompetitif",
+  "ram": 8,
+  "disk": null,
+  "gpu": "Intel HD 4000 / AMD Radeon Vega 8",
+  "lewat": "fortnite",
+  "catat": "Dukungan Linux masih beta sejak awal Desember 2026. Minta TPM 2.0, Secure Boot aktif, dan kernel yang ditandatangani. Turnamen belum bisa.",
+  "aac": "Fortnite",
+  "aacStatus": "Running",
+  "catatWin": "",
+  "cpu": "Intel Core i3-3225",
+  "saran": {
+   "ram": 16,
+   "cpu": "Intel Core i5-7300U / AMD Ryzen 3 3300U",
+   "gpu": "NVIDIA GTX 960 / AMD R9 280"
+  },
+  "situs": "https://www.epicgames.com/help/fortnite-c5719335176219/technical-support-c5719372265755/what-are-the-system-requirements-for-fortnite-on-pc-and-mac-a5720377103003"
+ },
+ {
+  "id": "cs2",
+  "nama": "Counter-Strike 2",
+  "grup": "Kompetitif",
+  "ram": 8,
+  "disk": 85,
+  "gpu": "Video card must be 1 GB or more and should be a DirectX 11-compatible with support for Shader Model 5.0",
+  "lewat": "native",
+  "catat": "FACEIT dan ESEA tetap nggak bisa di Linux.",
+  "steam": 730,
+  "protondb": "gold",
+  "aac": "Counter-Strike 2",
+  "aacStatus": "Supported",
+  "cpu": "4 hardware CPU threads - Intel Core i5 750 or higher",
+  "saran": {},
+  "kira": [
+   14,
+   55
+  ]
+ },
+ {
+  "id": "dota2",
+  "nama": "Dota 2",
+  "grup": "Kompetitif",
+  "ram": 4,
+  "disk": 60,
+  "gpu": "NVIDIA GeForce 8600/9600GT, ATI/AMD Radeon HD2600/3600",
+  "lewat": "native",
+  "catat": "",
+  "steam": 570,
+  "protondb": "gold",
+  "aac": "DotA 2",
+  "aacStatus": "Supported",
+  "cpu": "Dual core from Intel or AMD at 2.8 GHz",
+  "saran": {},
+  "kira": [
+   3,
+   25
+  ]
+ },
+ {
+  "id": "overwatch",
+  "nama": "Overwatch",
+  "grup": "Kompetitif",
+  "ram": 6,
+  "disk": 50,
+  "gpu": "NVIDIA GeForce GTX 600 series, AMD Radeon HD 7000 series",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 2357570,
+  "protondb": "platinum",
+  "aac": "Overwatch 2",
+  "aacStatus": "Supported",
+  "cpu": "Intel Core i3 or AMD Phenom X3 8650",
+  "saran": {
+   "ram": 8,
+   "disk": 50,
+   "cpu": "Intel Core i7 or AMD Ryzen 5",
+   "gpu": "NVIDIA GeForce GTX 1060/ GeForce GTX 1650 or AMD R9 380/AMD RX 6400 or Intel Arc A770"
+  }
+ },
+ {
+  "id": "rivals",
+  "nama": "Marvel Rivals",
+  "grup": "Kompetitif",
+  "ram": 16,
+  "disk": 70,
+  "gpu": "NVIDIA GeForce GTX 1060 / AMD RX 580 / Intel Arc A380",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 2767030,
+  "protondb": "gold",
+  "aac": "Marvel Rivals",
+  "aacStatus": "Running",
+  "cpu": "Intel Core i5-6600K or AMD Ryzen 5 1600X",
+  "saran": {
+   "ram": 16,
+   "disk": 70,
+   "cpu": "Intel Core i5-10400 or AMD Ryzen 5 5600X",
+   "gpu": "NVIDIA GeForce RTX 2060 (Super) / AMD RX 5700-XT / Intel Arc A750"
+  }
+ },
+ {
+  "id": "finals",
+  "nama": "The Finals",
+  "grup": "Kompetitif",
+  "ram": 12,
+  "disk": 92,
+  "gpu": "NVIDIA GeForce GTX 1050 Ti or AMD Radeon RX 580",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 2073850,
+  "protondb": "gold",
+  "aac": "THE FINALS",
+  "aacStatus": "Supported",
+  "cpu": "Intel Core i5-6600K or AMD Ryzen R5 1600 processor",
+  "saran": {
+   "ram": 16,
+   "cpu": "Intel Core i5-9600K or AMD Ryzen 5 3600 processor",
+   "gpu": "NVIDIA GeForce RTX 2070 or AMD Radeon RX 5700 XT"
+  }
+ },
+ {
+  "id": "apex",
+  "nama": "Apex Legends",
+  "grup": "Kompetitif",
+  "ram": 6,
+  "disk": 75,
+  "gpu": "AMD Radeon HD 7790 (2 GB), NVIDIA GeForce GTX 950",
+  "lewat": "blokir",
+  "catat": "EA mematikan dukungan Linux sejak Oktober 2024.",
+  "steam": 1172470,
+  "protondb": "silver",
+  "aac": "Apex Legends",
+  "aacStatus": "Denied",
+  "cpu": "AMD FX 4350 or Equivalent, Intel Core i3 6300 or Equivalent",
+  "saran": {
+   "ram": 8,
+   "disk": 75,
+   "cpu": "Ryzen 5 CPU or Equivalent",
+   "gpu": "AMD Radeon R9 290, NVIDIA GeForce GTX 970"
+  }
+ },
+ {
+  "id": "r6",
+  "nama": "Rainbow Six Siege",
+  "grup": "Kompetitif",
+  "ram": 8,
+  "disk": 65,
+  "gpu": "Nvidia GTX 1650 4GB / AMD RX 5500XT 4GB / Intel ARC A380 6GB",
+  "lewat": "blokir",
+  "catat": "BattlEye-nya nggak diaktifkan buat Linux.",
+  "steam": 359550,
+  "protondb": "borked",
+  "aac": "Tom Clancy's Rainbow Six® Siege",
+  "aacStatus": "Denied",
+  "cpu": "AMD Ryzen 3 3100 / Intel i3-8100",
+  "saran": {
+   "ram": 8,
+   "disk": 65,
+   "cpu": "AMD Ryzen5 3600 / Intel i5-10400",
+   "gpu": "NVIDIA RTX 2060 6GB / AMD RX 6600 8GB"
+  }
+ },
+ {
+  "id": "deltaforce",
+  "nama": "Delta Force",
+  "grup": "Kompetitif",
+  "ram": 8,
+  "disk": 88,
+  "gpu": "Nvidia Geforce GTX 660 / AMD HD 7870 / Intel Arc A380",
+  "lewat": "blokir",
+  "catat": "Anti-cheat-nya menolak Linux di luar SteamOS.",
+  "steam": 2507950,
+  "protondb": "bronze",
+  "aac": "Delta Force: Hawk Ops",
+  "aacStatus": "Denied",
+  "cpu": "Intel Core i3-4150 / AMD FX-6300",
+  "saran": {
+   "ram": 16,
+   "disk": 88,
+   "cpu": "Intel Core i5-6500 / AMD Ryzen 5 1500x",
+   "gpu": "Nvidia Geforce GTX 1060 5G / AMD RX5500 XT / Intel Arc A580"
+  }
+ },
+ {
+  "id": "bf6",
+  "nama": "Battlefield 6",
+  "grup": "Kompetitif",
+  "ram": 16,
+  "disk": 55,
+  "gpu": "Nvidia RTX 2060, AMD Radeon RX 5600 XT 6GB, Intel Arc A380",
+  "lewat": "blokir",
+  "catat": "Anti-cheat EA Javelin nggak mendukung Linux.",
+  "steam": 2807960,
+  "protondb": "borked",
+  "aac": "Battlefield 6",
+  "aacStatus": "Denied",
+  "cpu": "Intel Core i5-8400, AMD Ryzen 5 2600",
+  "saran": {
+   "ram": 16,
+   "disk": 80,
+   "cpu": "Intel Core i7-10700, AMD Ryzen 7 3700X",
+   "gpu": "Nvidia RTX 3060Ti, AMD Radeon RX 6700-XT, Intel Arc B580"
+  }
+ },
+ {
+  "id": "warzone",
+  "nama": "Call of Duty: Warzone",
+  "grup": "Kompetitif",
+  "ram": 8,
+  "disk": 125,
+  "gpu": "NVIDIA GeForce GTX 960 or AMD Radeon RX 470 - DirectX 12.0 compatible system",
+  "lewat": "blokir",
+  "catat": "Anti-cheat RICOCHET nggak jalan di Linux.",
+  "aac": "Call of Duty: Warzone 2.0",
+  "aacStatus": "Broken",
+  "steam": 1962663,
+  "protondb": "borked",
+  "cpu": "Intel Core i3-6100 / Core i5-2500K or AMD Ryzen 3 1200",
+  "saran": {
+   "ram": 12,
+   "disk": 125,
+   "cpu": "Intel Core i5-6600K / Core i7-4770 or AMD Ryzen 5 1400",
+   "gpu": "NVIDIA GeForce GTX 1060 or AMD Radeon RX 580 - DirectX 12.0 compatible system"
+  }
+ },
+ {
+  "id": "pb",
+  "nama": "Point Blank",
+  "grup": "Kompetitif",
+  "ram": 4,
+  "disk": 15,
+  "gpu": "NVIDIA GeForce 8600 GT",
+  "lewat": "blokir",
+  "catat": "Anti-cheat-nya nggak jalan di Linux.",
+  "aac": "Point Blank",
+  "aacStatus": "Broken",
+  "cpu": "Intel Pentium E5700 / AMD Athlon II X2 245",
+  "saran": {
+   "ram": 8,
+   "disk": 15,
+   "cpu": "Intel Core i5-3550 / AMD FX-6300",
+   "gpu": "NVIDIA GeForce GTX 1060"
+  },
+  "situs": "https://pointblank.id/game/download"
+ },
+ {
+  "id": "efootball",
+  "nama": "eFootball",
+  "grup": "Olahraga dan simulasi",
+  "ram": 8,
+  "disk": 100,
+  "gpu": "NVIDIA GeForce GTX 960 / AMD Radeon R9 380X",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 1665460,
+  "protondb": "gold",
+  "aac": "EFootball 2025",
+  "aacStatus": "Running",
+  "cpu": "Intel Core i5-2300 / AMD Ryzen 3 3100",
+  "saran": {
+   "ram": 8,
+   "disk": 100,
+   "cpu": "Intel Core i7-9800K / AMD Ryzen 5 3600",
+   "gpu": "NVIDIA GeForce GTX 1660 / AMD Radeon RX 580"
+  }
+ },
+ {
+  "id": "fc26",
+  "nama": "EA Sports FC 26",
+  "grup": "Olahraga dan simulasi",
+  "ram": 8,
+  "disk": 100,
+  "gpu": "AMD RX 570 or Nvidia GTX 1050 Ti",
+  "lewat": "blokir",
+  "catat": "Anti-cheat EA Javelin nggak mendukung Linux.",
+  "steam": 3405690,
+  "protondb": "silver",
+  "cpu": "AMD Ryzen 5 1600 or Intel Core i5 6600k",
+  "saran": {
+   "ram": 12,
+   "disk": 100,
+   "cpu": "AMD Ryzen 7 2700X or Intel Core i7 6700",
+   "gpu": "AMD RX 5600 XT or Nvidia GTX 1660"
+  }
+ },
+ {
+  "id": "ets2",
+  "nama": "Euro Truck Simulator 2",
+  "grup": "Olahraga dan simulasi",
+  "ram": 8,
+  "disk": 25,
+  "gpu": "NVIDIA GeForce GTX 660 or AMD Radeon RX 460 or Intel HD 630 (2GB VRAM)",
+  "lewat": "native",
+  "catat": "",
+  "steam": 227300,
+  "protondb": "platinum",
+  "cpu": "Intel Core i5-6400 or AMD Ryzen 3 1200 or similar",
+  "saran": {
+   "ram": 12,
+   "cpu": "Intel Core i5-9600 or AMD Ryzen 5 3600 or similar",
+   "gpu": "NVIDIA GeForce GTX 1660 or AMD Radeon RX 590 (2GB VRAM)",
+   "disk": 25
+  }
+ },
+ {
+  "id": "roblox",
+  "nama": "Roblox",
+  "grup": "Santai dan petualangan",
+  "ram": 1,
+  "disk": 0.3,
+  "gpu": "DirectX 10 ke atas",
+  "lewat": "sober",
+  "catat": "Sober menjalankan versi Android-nya. Nggak resmi dan kodenya tertutup, tapi paling gampang.",
+  "aac": "Roblox",
+  "aacStatus": "Denied",
+  "cpu": "1.6 GHz, keluaran 2005 ke atas",
+  "saran": {},
+  "kira": [
+   3,
+   14
+  ],
+  "situs": "https://en.help.roblox.com/hc/en-us/articles/203312800-Computer-Hardware-Operating-System-Requirements"
+ },
+ {
+  "id": "minecraft",
+  "nama": "Minecraft Java",
+  "grup": "Santai dan petualangan",
+  "ram": 8,
+  "disk": 2,
+  "gpu": "NVIDIA GTX 950 / AMD Radeon RX 460 / Intel HD 530",
+  "lewat": "native",
+  "catat": "Edisi Bedrock nggak punya versi Linux. Pakai grafis bawaan berarti butuh RAM 12 GB. Kalau grafismu tua, ganti Vulkan ke OpenGL di pengaturannya.",
+  "cpu": "Intel Core i3-10100 / AMD Ryzen 3 3100",
+  "saran": {
+   "ram": 16,
+   "disk": 4,
+   "cpu": "Intel Core i5-12400 / AMD Ryzen 5 5600",
+   "gpu": "NVIDIA RTX 2060 / AMD Radeon RX 5600 XT / Intel Arc A580"
+  },
+  "situs": "https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc"
+ },
+ {
+  "id": "stardew",
+  "nama": "Stardew Valley",
+  "grup": "Santai dan petualangan",
+  "ram": 2,
+  "disk": 1,
+  "gpu": "256 mb video memory, shader model 3.0+",
+  "lewat": "native",
+  "catat": "",
+  "steam": 413150,
+  "protondb": "platinum",
+  "cpu": "2 Ghz",
+  "saran": {},
+  "kira": [
+   1,
+   2
+  ]
+ },
+ {
+  "id": "terraria",
+  "nama": "Terraria",
+  "grup": "Santai dan petualangan",
+  "ram": 2.5,
+  "disk": 0.2,
+  "gpu": "128mb Video Memory, Shader Model 2.0+ / OpenGL 3.0+",
+  "lewat": "native",
+  "catat": "",
+  "steam": 105600,
+  "protondb": "platinum",
+  "cpu": "2.0 Ghz",
+  "saran": {
+   "ram": 4,
+   "cpu": "Dual Core 3.0 Ghz",
+   "disk": 0.2
+  },
+  "kira": [
+   1,
+   2
+  ]
+ },
+ {
+  "id": "hollow",
+  "nama": "Hollow Knight",
+  "grup": "Santai dan petualangan",
+  "ram": 4,
+  "disk": 9,
+  "gpu": "GeForce GTX 560 Ti (1GB), Radeon HD 7750 (1GB)",
+  "lewat": "native",
+  "catat": "",
+  "steam": 367520,
+  "protondb": "platinum",
+  "cpu": "Intel Core i3-3240, AMD FX-4300",
+  "saran": {
+   "ram": 8,
+   "disk": 9,
+   "cpu": "Intel Core i5-3470",
+   "gpu": "GeForce GTX 1050 (2GB), Radeon R9 380 (2GB)"
+  }
+ },
+ {
+  "id": "palworld",
+  "nama": "Palworld",
+  "grup": "Santai dan petualangan",
+  "ram": 16,
+  "disk": 40,
+  "gpu": "GeForce GTX 1660",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 1623730,
+  "protondb": "platinum",
+  "cpu": "Intel Core i5-9400F",
+  "saran": {
+   "ram": 32,
+   "disk": 40,
+   "cpu": "Intel Core i5-12400 / AMD Ryzen 5 5600X",
+   "gpu": "GeForce RTX 3060 Ti / Radeon RX 6700 XT"
+  }
+ },
+ {
+  "id": "helldivers2",
+  "nama": "Helldivers 2",
+  "grup": "Santai dan petualangan",
+  "ram": 8,
+  "disk": 135,
+  "gpu": "NVIDIA GeForce GTX 1050 Ti or AMD Radeon RX 470",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 553850,
+  "protondb": "gold",
+  "aac": "Helldivers 2",
+  "aacStatus": "Running",
+  "cpu": "Intel Core i7-4790K or AMD Ryzen 5 1500X",
+  "saran": {
+   "ram": 16,
+   "disk": 40,
+   "cpu": "Intel Core i7-9700K or AMD Ryzen 7 3700X",
+   "gpu": "NVIDIA GeForce RTX 2060 or AMD Radeon RX 6600XT"
+  }
+ },
+ {
+  "id": "dbd",
+  "nama": "Dead by Daylight",
+  "grup": "Santai dan petualangan",
+  "ram": 8,
+  "disk": 50,
+  "gpu": "DX11 Compatible GeForce GTX 460 1GB or AMD HD 6850 1GB",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 381210,
+  "protondb": "gold",
+  "aac": "Dead By Daylight",
+  "aacStatus": "Supported",
+  "cpu": "Intel Core i3-4170 or AMD FX-8120",
+  "saran": {
+   "ram": 8,
+   "disk": 50,
+   "cpu": "Intel Core i3-4170 or AMD FX-8300 or higher",
+   "gpu": "DX11 Compatible GeForce 760 or AMD HD 8800 or higher with 4GB of RAM"
+  }
+ },
+ {
+  "id": "gtav",
+  "nama": "GTA V, mode cerita",
+  "grup": "Santai dan petualangan",
+  "ram": 8,
+  "disk": 105,
+  "gpu": "NVIDIA GeForce GTX 1630 (4GB VRAM)",
+  "lewat": "proton",
+  "catat": "Ini cuma mode cerita. GTA Online ada di pilihan terpisah.",
+  "steam": 3240220,
+  "protondb": "gold",
+  "cpu": "Intel Core i7-4770",
+  "saran": {
+   "ram": 16,
+   "disk": 105,
+   "cpu": "Intel Core i5-9600K",
+   "gpu": "NVIDIA GeForce RTX 3060 (8GB VRAM)"
+  }
+ },
+ {
+  "id": "gtao",
+  "nama": "GTA Online",
+  "grup": "Kompetitif",
+  "ram": 8,
+  "disk": 105,
+  "gpu": "NVIDIA GeForce GTX 1630 (4GB VRAM)",
+  "lewat": "blokir",
+  "catat": "Rockstar menambahkan BattlEye pada September 2024 tanpa dukungan Linux.",
+  "aac": "Grand Theft Auto V",
+  "aacStatus": "Denied",
+  "steam": 3240220,
+  "protondb": "gold",
+  "cpu": "Intel Core i7-4770",
+  "saran": {
+   "ram": 16,
+   "disk": 105,
+   "cpu": "Intel Core i5-9600K",
+   "gpu": "NVIDIA GeForce RTX 3060 (8GB VRAM)"
+  }
+ },
+ {
+  "id": "eldenring",
+  "nama": "Elden Ring",
+  "grup": "Santai dan petualangan",
+  "ram": 12,
+  "disk": 60,
+  "gpu": "NVIDIA GEFORCE GTX 1060 3 GB or AMD RADEON RX 580 4 GB",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 1245620,
+  "protondb": "gold",
+  "cpu": "INTEL CORE I5-8400 or AMD RYZEN 3 3300X",
+  "saran": {
+   "ram": 16,
+   "disk": 60,
+   "cpu": "INTEL CORE I7-8700K or AMD RYZEN 5 3600X",
+   "gpu": "NVIDIA GEFORCE GTX 1070 8 GB or AMD RADEON RX VEGA 56 8 GB"
+  }
+ },
+ {
+  "id": "cyberpunk",
+  "nama": "Cyberpunk 2077",
+  "grup": "Santai dan petualangan",
+  "ram": 12,
+  "disk": 70,
+  "gpu": "GeForce GTX 1060 6GB or Radeon RX 580 8GB or Arc A380",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 1091500,
+  "protondb": "gold",
+  "cpu": "Core i7-6700 or Ryzen 5 1600",
+  "saran": {
+   "ram": 16,
+   "disk": 70,
+   "cpu": "Core i7-12700 or Ryzen 7 7800X3D",
+   "gpu": "GeForce RTX 2060 SUPER or Radeon RX 5700 XT or Arc A770"
+  }
+ },
+ {
+  "id": "rdr2",
+  "nama": "Red Dead Redemption 2",
+  "grup": "Santai dan petualangan",
+  "ram": 8,
+  "disk": 150,
+  "gpu": "Nvidia GeForce GTX 770 2GB / AMD Radeon R9 280 3GB",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 1174180,
+  "protondb": "gold",
+  "cpu": "Intel Core i5-2500K / AMD FX-6300",
+  "saran": {
+   "ram": 12,
+   "disk": 150,
+   "cpu": "Intel Core i7-4770K / AMD Ryzen 5 1500X",
+   "gpu": "Nvidia GeForce GTX 1060 6GB / AMD Radeon RX 480 4GB"
+  }
+ },
+ {
+  "id": "mhwilds",
+  "nama": "Monster Hunter Wilds",
+  "grup": "Santai dan petualangan",
+  "ram": 16,
+  "disk": 75,
+  "gpu": "NVIDIA GeForce GTX 1660(VRAM 6GB) or AMD Radeon RX 5500 XT(VRAM 8GB)",
+  "lewat": "proton",
+  "catat": "",
+  "steam": 2246340,
+  "protondb": "gold",
+  "cpu": "Intel Core i5-10400 or Intel Core i3-12100 or AMD Ryzen 5 3600",
+  "saran": {
+   "ram": 16,
+   "disk": 75,
+   "cpu": "Intel Core i5-10400 or Intel Core i3-12100 or AMD Ryzen 5 3600",
+   "gpu": "NVIDIA GeForce RTX 2060 Super(VRAM 8GB) or AMD Radeon RX 6600(VRAM 8GB)"
+  }
+ }
+]

@@ -1,0 +1,6 @@
+{
+  "name": "pasang-os-apa",
+  "private": true,
+  "type": "module",
+  "scripts": { "tes": "node --test" }
+}

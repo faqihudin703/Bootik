@@ -1,0 +1,16 @@
+/* Hero */
+.hero { background: var(--kabut); padding-block: clamp(28px, 4vw, 56px); }
+.merek { font-family: var(--judul); font-weight: 700; font-size: 1.6rem; line-height: 1; color: var(--utama); margin-bottom: 14px; }
+.hero .lead { font-size: 1.15rem; font-weight: 400; max-width: 44ch; margin-block: 1rem 1.5rem; }
+.pesan { margin-bottom: 1.25rem; font-weight: 500; }
+.pesan:empty { display: none; }
+.calon { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 1.25rem; }
+.calon p { font-weight: 500; margin-bottom: 10px; }
+.calon .contoh { background: var(--kabut-muda); }
+.calon .contoh:hover { background: var(--aksen-muda); }
+.calon .contoh[aria-pressed=true] { background: var(--utama); color: #fff; }
+.contoh { border: 0; background: #fff; color: var(--tinta); border-radius: 10px; padding: 0 16px; min-height: 44px; font-weight: 500; }
+.contoh:hover { background: var(--aksen-muda); }
+#komputer { display: block; width: 100%; max-width: 600px; margin-inline: auto; font-family: var(--judul); }
+#layar.nyala { animation: nyala .45s steps(6); }
+@keyframes nyala { from { opacity: .1; } 40% { opacity: .5; } to { opacity: 1; } }

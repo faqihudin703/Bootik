@@ -1,0 +1,23 @@
+/* Laci */
+.offcanvas-backdrop { --bs-backdrop-bg: var(--utama-tua); }
+.laci { --bs-offcanvas-color: var(--tinta); --bs-offcanvas-width: min(460px, 100vw); --bs-offcanvas-padding-x: 20px; --bs-offcanvas-padding-y: 16px; }
+.laci .offcanvas-header { justify-content: space-between; gap: 12px; }
+.laci h2 { font-size: 1.5rem; margin: 0; }
+.cari { padding: 0 20px 14px; border-bottom: 1px solid var(--garis); }
+.cari label { font-size: .95rem; margin-bottom: 6px; }
+.cari input { font-size: 1rem; min-height: 48px; border: 2px solid var(--utama-tua); border-radius: 10px; }
+.laci .offcanvas-body { padding-top: 6px; overscroll-behavior: contain; }
+.laci details { border-bottom: 1px solid var(--garis); }
+.laci summary { min-height: 54px; font-size: 1.08rem; justify-content: space-between; gap: 12px; }
+.laci details[open] { padding-bottom: 12px; }
+.baris { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: transparent; color: var(--tinta); border-radius: 10px; padding: 9px 12px; min-height: 52px; line-height: 1.3; }
+.baris > span { flex: 1; }
+.baris b { font: 700 1.25rem var(--judul); }
+.baris strong { font-weight: 600; display: block; }
+.baris small { font-size: .88rem; color: var(--redup); display: block; }
+.baris:hover { background: var(--kabut-muda); }
+.baris[aria-pressed=true] { background: var(--utama); color: #fff; }
+.baris[aria-pressed=true] small { color: #fff; }
+.baris.temuan { background: var(--aksen-muda); margin: 10px 0; }
+.laci .edisi-gugur { list-style: none; padding: 0; margin: 6px 0 0; font-size: .95rem; }
+.laci .edisi-gugur li { padding: 10px 12px; border-top: 1px solid var(--garis); }

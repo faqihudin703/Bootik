@@ -1,0 +1,571 @@
+[
+ {
+  "id": "win11",
+  "nama": "Windows 11",
+  "versi": "",
+  "jenis": "windows",
+  "situs": "https://www.microsoft.com/software-download/windows11",
+  "min": {
+   "ram": 4,
+   "disk": 64,
+   "era": 4,
+   "bit32": false
+  },
+  "nyaman": 8,
+  "berat": 3,
+  "level": 1,
+  "nvidia": 1,
+  "guna": {
+   "web": 7,
+   "kantor": 9,
+   "koding": 7,
+   "game": 10,
+   "desain": 10,
+   "server": 1,
+   "keluarga": 7
+  },
+  "sip": "Semua aplikasi Windows jalan apa adanya, termasuk Adobe, AutoCAD, dan game dengan anti-cheat ketat.",
+  "catat": "Perlu lisensi resmi. Cek dulu TPM 2.0 dan prosesormu lewat aplikasi PC Health Check.",
+  "layar": {
+   "bg": "#5c75a1",
+   "a": "#7891c0",
+   "b": "#3a4f79",
+   "bar": "tengah"
+  },
+  "live": false,
+  "tambahan": "TPM 2.0, dan prosesor yang masuk daftar Microsoft",
+  "rilis": {
+   "produk": "windows",
+   "versi": "26H2",
+   "tanggal": "2026-09-29",
+   "habis": "2028-10-10"
+  }
+ },
+ {
+  "id": "win10",
+  "nama": "Windows 10",
+  "versi": "+ ESU",
+  "jenis": "windows",
+  "situs": "https://www.microsoft.com/windows/extended-security-updates",
+  "min": {
+   "ram": 2,
+   "ram32": 1,
+   "disk": 32,
+   "era": 1,
+   "bit32": true
+  },
+  "nyaman": 4,
+  "berat": 2,
+  "level": 1,
+  "nvidia": 1,
+  "geser": -12,
+  "guna": {
+   "web": 6,
+   "kantor": 8,
+   "koding": 5,
+   "game": 8,
+   "desain": 8,
+   "server": 0,
+   "keluarga": 5
+  },
+  "sip": "Jalan keluar kalau kamu butuh aplikasi Windows tapi mesinnya nggak lolos syarat Windows 11.",
+  "catat": "Dukungan biasa sudah habis. Update keamanan lewat program ESU cuma sampai 12 Oktober 2027, dan harus didaftarkan dulu.",
+  "layar": {
+   "bg": "#334d6e",
+   "a": "#45658e",
+   "b": "#1e3046",
+   "bar": "bawah"
+  },
+  "live": false,
+  "tambahan": "atau RAM 1 GB untuk versi 32-bit"
+ },
+ {
+  "id": "mint",
+  "nama": "Linux Mint 27",
+  "versi": "Cinnamon",
+  "jenis": "linux",
+  "situs": "https://linuxmint.com/download.php",
+  "min": {
+   "ram": 2,
+   "disk": 20,
+   "era": 1,
+   "bit32": false
+  },
+  "nyaman": 4,
+  "berat": 2,
+  "level": 1,
+  "nvidia": 1,
+  "guna": {
+   "web": 9,
+   "kantor": 8,
+   "koding": 8,
+   "game": 6,
+   "desain": 5,
+   "server": 4,
+   "keluarga": 10
+  },
+  "sip": "Dibuat buat orang yang pindah dari Windows, jadi hampir nggak perlu belajar ulang.",
+  "catat": "Basisnya Ubuntu LTS, jadi versi aplikasi dan kernel-nya cenderung nggak yang paling baru.",
+  "layar": {
+   "bg": "#5b7e65",
+   "a": "#7ca086",
+   "b": "#44604b",
+   "bar": "bawah"
+  },
+  "live": true,
+  "tambahan": "layar 1024×768. RAM yang disarankan 4 GB",
+  "rilis": {
+   "produk": "linuxmint",
+   "versi": "27",
+   "tanggal": "2026-12-18",
+   "habis": "2031-04-30"
+  }
+ },
+ {
+  "id": "zorin",
+  "nama": "Zorin OS 18",
+  "versi": "Core",
+  "jenis": "linux",
+  "situs": "https://zorin.com/os/download/",
+  "min": {
+   "ram": 2,
+   "disk": 15,
+   "era": 2,
+   "bit32": false
+  },
+  "nyaman": 6,
+  "berat": 3,
+  "level": 1,
+  "nvidia": 1,
+  "guna": {
+   "web": 9,
+   "kantor": 8.5,
+   "koding": 7,
+   "game": 6,
+   "desain": 5,
+   "server": 2,
+   "keluarga": 9.5
+  },
+  "sip": "Tampilannya paling rapi buat yang pindah dari Windows, dan susunan desktop-nya bisa dipilih.",
+  "catat": "Edisi Pro berbayar, tapi Core yang gratis sudah cukup buat harian.",
+  "layar": {
+   "bg": "#4e799b",
+   "a": "#82abc6",
+   "b": "#40617d",
+   "bar": "tengah"
+  },
+  "live": true,
+  "tambahan": "prosesor 1 GHz dual-core 64-bit"
+ },
+ {
+  "id": "ubuntu",
+  "nama": "Ubuntu 26.04",
+  "versi": "LTS",
+  "jenis": "linux",
+  "situs": "https://ubuntu.com/download/desktop",
+  "min": {
+   "ram": 6,
+   "disk": 25,
+   "era": 2,
+   "bit32": false
+  },
+  "nyaman": 8,
+  "berat": 3,
+  "level": 1,
+  "nvidia": 1,
+  "guna": {
+   "web": 8,
+   "kantor": 8,
+   "koding": 10,
+   "game": 6,
+   "desain": 6,
+   "server": 7,
+   "keluarga": 7
+  },
+  "sip": "Tutorial dan dokumentasi developer paling sering ditulis untuk Ubuntu, jadi gampang cari jawaban.",
+  "catat": "Susunan desktop-nya beda dari Windows, butuh beberapa hari buat terbiasa.",
+  "layar": {
+   "bg": "#915966",
+   "a": "#b27a69",
+   "b": "#563143",
+   "bar": "kiri"
+  },
+  "live": true,
+  "tambahan": "prosesor 2 GHz dual-core",
+  "rilis": {
+   "produk": "ubuntu",
+   "versi": "26.04",
+   "tanggal": "2026-04-23",
+   "habis": "2031-05-29",
+   "lts": true
+  }
+ },
+ {
+  "id": "fedora",
+  "nama": "Fedora 45",
+  "versi": "Workstation",
+  "jenis": "linux",
+  "situs": "https://fedoraproject.org/workstation/download/",
+  "min": {
+   "ram": 4,
+   "disk": 40,
+   "era": 2,
+   "bit32": false
+  },
+  "nyaman": 8,
+  "berat": 3,
+  "level": 2,
+  "nvidia": -1,
+  "guna": {
+   "web": 8,
+   "kantor": 7,
+   "koding": 10,
+   "game": 7,
+   "desain": 6,
+   "server": 6,
+   "keluarga": 4
+  },
+  "sip": "Versi alat dan kernel-nya baru, tapi tetap rapi. Pas buat ngoding.",
+  "catat": "Tiap versi cuma didukung sekitar 13 bulan, jadi siap upgrade rutin.",
+  "layar": {
+   "bg": "#3d5077",
+   "a": "#5f739e",
+   "b": "#24314c",
+   "bar": "atas"
+  },
+  "live": true,
+  "tambahan": "ini angka yang disarankan Fedora. Kalau aplikasinya berat, siapkan dua kalinya",
+  "rilis": {
+   "produk": "fedora",
+   "versi": "45",
+   "tanggal": "2026-11-03",
+   "habis": "2027-12-08"
+  }
+ },
+ {
+  "id": "mx",
+  "kernelLama": true,
+  "nama": "MX Linux 25",
+  "versi": "Xfce",
+  "jenis": "linux",
+  "hemat": true,
+  "situs": "https://mxlinux.org/download-links/",
+  "min": {
+   "ram": 1,
+   "disk": 9,
+   "era": 1,
+   "bit32": false
+  },
+  "nyaman": 2,
+  "berat": 1,
+  "level": 2,
+  "nvidia": 1,
+  "guna": {
+   "web": 7.5,
+   "kantor": 7,
+   "koding": 7.5,
+   "game": 4,
+   "desain": 4,
+   "server": 5,
+   "keluarga": 5
+  },
+  "sip": "Stabil, dengan alat bawaan yang lengkap buat ngurus sistem.",
+  "catat": "Sejak versi 25 nggak ada lagi edisi 32-bit.",
+  "layar": {
+   "bg": "#50555c",
+   "a": "#767b82",
+   "b": "#2d3035",
+   "bar": "kiri"
+  },
+  "live": true,
+  "tambahan": "wajib 64-bit. Yang disarankan RAM 2 GB dan disk 20 GB",
+  "rilis": {
+   "produk": "mxlinux",
+   "versi": "25",
+   "tanggal": "2025-11-09",
+   "habis": "2030-06-30"
+  }
+ },
+ {
+  "id": "antix",
+  "kernelLama": true,
+  "nama": "antiX 26",
+  "versi": "",
+  "jenis": "linux",
+  "hemat": true,
+  "situs": "https://antixlinux.com/download/",
+  "min": {
+   "ram": 0.5,
+   "disk": 7,
+   "era": 1,
+   "bit32": true
+  },
+  "nyaman": 1,
+  "berat": 0,
+  "level": 2,
+  "nvidia": 0,
+  "guna": {
+   "web": 6,
+   "kantor": 5,
+   "koding": 5,
+   "game": 1,
+   "desain": 1,
+   "server": 5,
+   "keluarga": 3
+  },
+  "sip": "Salah satu dari sedikit distro yang masih mau jalan di mesin 32-bit dan RAM di bawah 2 GB.",
+  "catat": "Tampilannya jadul dan perlu dipelajari. Buka YouTube atau banyak tab tetap berat di mesin setua ini.",
+  "layar": {
+   "bg": "#67493f",
+   "a": "#876256",
+   "b": "#3e2a23",
+   "bar": "bawah"
+  },
+  "live": true,
+  "tambahan": "tersedia versi 32-bit",
+  "rilis": {
+   "produk": "antix",
+   "versi": "26",
+   "tanggal": "2026-03-21",
+   "habis": "2030-06-30"
+  }
+ },
+ {
+  "id": "debian",
+  "kernelLama": true,
+  "nama": "Debian 13",
+  "versi": "",
+  "jenis": "linux",
+  "situs": "https://www.debian.org/distrib/",
+  "min": {
+   "ram": 1,
+   "disk": 10,
+   "era": 1,
+   "bit32": false
+  },
+  "nyaman": 4,
+  "berat": 1,
+  "level": 2,
+  "nvidia": -1,
+  "guna": {
+   "web": 6,
+   "kantor": 6.5,
+   "koding": 8.5,
+   "game": 4,
+   "desain": 4,
+   "server": 9.5,
+   "keluarga": 3
+  },
+  "sip": "Jarang berubah dan jarang rewel, cocok buat mesin yang harus nyala terus.",
+  "catat": "Versi aplikasinya cenderung lama karena mengutamakan stabil.",
+  "layar": {
+   "bg": "#7e4853",
+   "a": "#a16876",
+   "b": "#522932",
+   "bar": "atas"
+  },
+  "live": true,
+  "tambahan": "wajib 64-bit. RAM yang disarankan 2 GB",
+  "rilis": {
+   "produk": "debian",
+   "versi": "13",
+   "tanggal": "2025-08-09",
+   "habis": "2030-06-30"
+  }
+ },
+ {
+  "id": "ubuntuserver",
+  "nama": "Ubuntu Server",
+  "versi": "26.04 LTS",
+  "jenis": "linux",
+  "khusus": "server",
+  "situs": "https://ubuntu.com/download/server",
+  "min": {
+   "ram": 1.5,
+   "disk": 5,
+   "era": 1,
+   "bit32": false
+  },
+  "nyaman": 3,
+  "berat": 0,
+  "level": 2,
+  "nvidia": 0,
+  "guna": {
+   "web": 0,
+   "kantor": 0,
+   "koding": 6,
+   "game": 0,
+   "desain": 0,
+   "server": 10,
+   "keluarga": 0
+  },
+  "sip": "Tanpa tampilan desktop, jadi RAM-nya utuh buat layanan yang kamu jalankan.",
+  "catat": "Semuanya lewat terminal. Jangan dipasang di komputer yang mau dipakai harian.",
+  "layar": {
+   "bg": "#1c1c1c",
+   "a": "#282828",
+   "b": "#131313",
+   "bar": "terminal"
+  },
+  "live": false,
+  "tambahan": "yang disarankan RAM 3 GB dan disk 25 GB",
+  "rilis": {
+   "produk": "ubuntu",
+   "versi": "26.04",
+   "tanggal": "2026-04-23",
+   "habis": "2031-05-29",
+   "lts": true
+  }
+ },
+ {
+  "id": "bazzite",
+  "nama": "Bazzite",
+  "versi": "",
+  "jenis": "linux",
+  "situs": "https://bazzite.gg/",
+  "min": {
+   "ram": 8,
+   "disk": 50,
+   "era": 3,
+   "bit32": false
+  },
+  "nyaman": 16,
+  "berat": 3,
+  "level": 1,
+  "nvidia": 1,
+  "guna": {
+   "web": 6,
+   "kantor": 5,
+   "koding": 5,
+   "game": 10,
+   "desain": 5,
+   "server": 0,
+   "keluarga": 4
+  },
+  "sip": "Steam dan driver sudah terpasang, tinggal login lalu main.",
+  "catat": "Paling mulus di GPU AMD. NVIDIA jalan, tapi ada beberapa kekurangan.",
+  "layar": {
+   "bg": "#524573",
+   "a": "#796a9a",
+   "b": "#31274c",
+   "bar": "bawah"
+  },
+  "live": false,
+  "tambahan": "SSD, prosesor quad-core 2 GHz, UEFI, dan GPU dengan Vulkan 1.3",
+  "wajibSsd": true,
+  "rolling": true
+ },
+ {
+  "id": "cachyos",
+  "nama": "CachyOS",
+  "versi": "",
+  "jenis": "linux",
+  "situs": "https://cachyos.org/download/",
+  "min": {
+   "ram": 3,
+   "disk": 30,
+   "era": 3,
+   "bit32": false
+  },
+  "nyaman": 8,
+  "berat": 2,
+  "level": 3,
+  "nvidia": 1,
+  "guna": {
+   "web": 7,
+   "kantor": 6,
+   "koding": 9,
+   "game": 9.5,
+   "desain": 6,
+   "server": 3,
+   "keluarga": 1
+  },
+  "sip": "Basis Arch yang sudah disetel buat performa, dengan installer yang lebih ramah.",
+  "catat": "Update-nya datang terus. Sesekali ada yang perlu dibenerin sendiri.",
+  "layar": {
+   "bg": "#527c75",
+   "a": "#6ea299",
+   "b": "#33514b",
+   "bar": "bawah"
+  },
+  "live": true,
+  "tambahan": "yang disarankan RAM 8 GB dan SSD 50 GB",
+  "rolling": true
+ },
+ {
+  "id": "arch",
+  "nama": "Arch Linux",
+  "versi": "",
+  "jenis": "linux",
+  "situs": "https://archlinux.org/download/",
+  "min": {
+   "ram": 0.5,
+   "disk": 23,
+   "era": 1,
+   "bit32": false
+  },
+  "nyaman": 4,
+  "berat": 1,
+  "level": 3,
+  "nvidia": 0,
+  "guna": {
+   "web": 6,
+   "kantor": 5.5,
+   "koding": 9.5,
+   "game": 8,
+   "desain": 6,
+   "server": 5,
+   "keluarga": 0
+  },
+  "sip": "Kamu rakit sendiri dari nol, jadi isinya cuma yang kamu mau.",
+  "catat": "Pemasangannya manual dan perawatannya tanggung jawabmu.",
+  "layar": {
+   "bg": "#48677c",
+   "a": "#6489a0",
+   "b": "#2b404f",
+   "bar": "bawah"
+  },
+  "live": false,
+  "tambahan": "cukup buat sistem dasar. Dengan desktop, siapkan RAM 2 GB ke atas",
+  "rolling": true
+ },
+ {
+  "id": "flex",
+  "nama": "ChromeOS Flex",
+  "versi": "",
+  "jenis": "flex",
+  "hemat": true,
+  "situs": "https://chromeos.google/products/chromeos-flex/",
+  "min": {
+   "ram": 4,
+   "disk": 16,
+   "era": 3,
+   "bit32": false
+  },
+  "nyaman": 4,
+  "berat": 1,
+  "level": 1,
+  "nvidia": -1,
+  "guna": {
+   "web": 9.5,
+   "kantor": 5,
+   "koding": 1,
+   "game": 0,
+   "desain": 1,
+   "server": 0,
+   "keluarga": 8.5
+  },
+  "sip": "Isinya praktis cuma Chrome. Nyala cepat dan hampir nggak ada yang bisa rusak.",
+  "catat": "Nggak bisa aplikasi Android dan nggak bisa dual boot, jadi isi disk bakal dihapus semua.",
+  "layar": {
+   "bg": "#e2e4e8",
+   "a": "#ccd3de",
+   "b": "#b6c0d1",
+   "bar": "tengah",
+   "gelap": true
+  },
+  "live": true,
+  "tambahan": "mesin tahun 2012 ke bawah kemungkinan besar gagal",
+  "rolling": true
+ }
+]

@@ -1,0 +1,43 @@
+/* Palet: komplementer yang diredam.
+   Utama = biru petrol. Aksen = madu, dari sisi seberangnya di roda warna.
+   Porsinya sekitar 60 putih, 30 biru, 10 madu. Madu cuma untuk yang perlu dilihat duluan.
+   Abu-abunya ikut sedikit biru supaya senada. Semua pasangan teks lolos kontras 4,5:1. */
+:root {
+  color-scheme: light;
+  accent-color: #306273;
+  --utama: #306273;
+  --utama-tua: #204552;
+  --kabut: #d8e7ed;
+  --kabut-muda: #e9f2f5;
+  --aksen: #ddb27d;
+  --aksen-muda: #f7e5cf;
+  --tinta: #1d2b31;
+  --redup: #536369;
+  --garis: #c8d3d8;
+  --bahaya: #98473f;
+  --judul: "Gabarito", "Trebuchet MS", sans-serif;
+  --bs-body-font-family: "Instrument Sans", system-ui, sans-serif;
+  --bs-body-color: var(--tinta);
+  --bs-body-bg: #fff;
+  --bs-link-color-rgb: 48, 98, 115;
+  --bs-link-hover-color-rgb: 32, 69, 82;
+}
+html { scroll-behavior: smooth; }
+body { overflow-x: clip; line-height: 1.55; }
+h1, h2, h3, legend { font-family: var(--judul); font-weight: 700; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 5.2vw, 3.6rem); }
+h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+h3 { font-size: 1.2rem; }
+p { max-width: 62ch; }
+section, footer { padding-block: clamp(44px, 6vw, 80px); }
+:focus-visible { outline: 3px solid var(--utama); outline-offset: 3px; }
+.btn { --bs-btn-border-width: 2px; --bs-btn-border-radius: 10px; font-weight: 600; min-height: 44px; }
+.btn-dark { --bs-btn-bg: var(--utama-tua); --bs-btn-border-color: var(--utama-tua); --bs-btn-hover-bg: var(--utama); --bs-btn-hover-border-color: var(--utama); --bs-btn-active-bg: var(--tinta); }
+.btn-outline-dark { --bs-btn-color: var(--utama-tua); --bs-btn-border-color: var(--utama-tua); --bs-btn-hover-bg: var(--utama-tua); --bs-btn-hover-border-color: var(--utama-tua); --bs-btn-active-bg: var(--utama-tua); }
+.btn-link { --bs-btn-color: var(--utama); --bs-btn-hover-color: var(--utama-tua); --bs-btn-active-color: var(--utama-tua); }
+.btn-outline-light { --bs-btn-hover-color: var(--utama-tua); --bs-btn-active-color: var(--utama-tua); }
+.form-control:focus, .form-check-input:focus { border-color: var(--utama); box-shadow: 0 0 0 4px var(--kabut); }
+.btn-warning { --bs-btn-color: var(--tinta); --bs-btn-hover-color: var(--tinta); --bs-btn-active-bg: var(--aksen); --bs-btn-bg: var(--aksen); --bs-btn-border-color: var(--aksen); --bs-btn-hover-bg: #e7c597; --bs-btn-hover-border-color: #e7c597; }
+.container-xl { --bs-gutter-x: 2.25rem; }
+.btn-lg { --bs-btn-border-radius: 12px; --bs-btn-font-size: 1.05rem; --bs-btn-padding-y: .65rem; }
+.perlu-server { max-width: none; margin: 0; padding: 14px 20px; background: var(--aksen-muda); font-weight: 500; }

@@ -1,0 +1,46 @@
+/* Bisa nggaknya sebuah game jalan di satu OS, dan lancar atau nggaknya di mesin ini. */
+import { cariDataGame } from "../data/gudang.js";
+import { LEWAT } from "../data/jalur-game.js";
+import { aman, angka } from "../util.js";
+import { tenagaSyaratCpu, tenagaSyaratGpu } from "./tenaga.js";
+
+/* Bandingkan mesin dengan syarat game. Hasilnya sama di OS mana pun.
+   nilai: 0 di bawah minimum, 1 jalan di setelan rendah, 2 lancar, null belum bisa ditebak */
+export function nilaiGame(g, j) {
+  const kurang = [], saran = g.saran || {}, t = j.tenagaMesin;
+  // Sebagian game cuma menulis "DirectX 11" atau nggak menulis apa-apa. "kira" berisi perkiraan penulis: [minimum, disarankan]
+  const gpuMin = tenagaSyaratGpu(g.gpu) || g.kira?.[0], gpuSaran = Math.max(tenagaSyaratGpu(saran.gpu) || g.kira?.[1] || 0, gpuMin || 0);
+  const cpuMin = tenagaSyaratCpu(g.cpu), cpuSaran = Math.max(tenagaSyaratCpu(saran.cpu) || 0, cpuMin || 0);
+  // Angkanya perkiraan, jadi baru dianggap kurang kalau selisihnya jelas
+  const batasCpu = t.cpuTebak ? 0.5 : 0.72;
+  if (g.ram && j.ram < Math.floor(g.ram)) kurang.push(`RAM ${j.ram} GB, mintanya ${angka(g.ram)} GB`);
+  if (gpuMin && t.gpu && t.gpu < gpuMin * 0.88) kurang.push("kartu grafis");
+  if (cpuMin && t.cpu && t.cpu < cpuMin * batasCpu) kurang.push("prosesor");
+  // Kalau yang kurang cuma diukur dari perkiraan penulis, jangan mengaku itu syarat resmi
+  if (kurang.length) return { nilai: 0, kurang, kira: !tenagaSyaratGpu(g.gpu) && kurang.length === 1 && kurang[0] === "kartu grafis" };
+  if (!gpuMin || !t.gpu) return { nilai: null, kurang };
+  const adaSaran = saran.gpu || g.kira;
+  const lega = adaSaran
+    ? j.ram >= Math.min(saran.ram || g.ram || 0, 16) && t.gpu >= gpuSaran * 0.92 && (!cpuSaran || !t.cpu || t.cpu >= cpuSaran * 0.8)
+    : t.gpu >= gpuMin * 1.5;
+  return { nilai: lega ? 2 : 1, kurang };
+}
+
+/* "RAM 12 GB, GTX 1060, disk 60 GB" */
+export function tulisSyaratGame(x) {
+  return [x.ram && `RAM ${angka(x.ram)} GB`, x.gpu, x.cpu, x.disk && `disk ${angka(x.disk)} GB`].filter(Boolean).map(aman).join(", ");
+}
+
+/* Bentuk hasilnya sama dengan cariJalan() di logika/aplikasi.js */
+export function cariGame(id, os, j) {
+  const g = cariDataGame(id), l = LEWAT[g.lewat];
+  const dasar = { game: g, app: { nama: g.nama }, ...nilaiGame(g, j), daftar: [], poin: 0, gagal: false };
+  const gagal = alasan => ({ ...dasar, gagal: true, alasan });
+  if (j.bit32) return gagal("Butuh prosesor 64-bit.");
+  if (os.jenis === "windows") return { ...dasar, asli: true, teks: g.catatWin || "" };
+  if (os.jenis === "flex") return gagal("ChromeOS Flex nggak bisa memasang game PC.");
+  if (l.gagal) return gagal(g.catat);
+  if (l.vk && j.vulkan === "tidak") return gagal("Grafismu belum punya Vulkan 1.3 yang dibutuhkan.");
+  if (l.era && j.era < l.era) return gagal("Minta TPM 2.0 dan Secure Boot, yang jarang ada di mesin setua ini.");
+  return { ...dasar, dipakai: l, poin: l.poin, teks: [l.teks, g.catat].filter(Boolean).join(" ") };
+}

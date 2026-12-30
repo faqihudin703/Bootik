@@ -1,0 +1,152 @@
+{
+ "kde": {
+  "t": "KDE Plasma",
+  "nyaman": 6,
+  "berat": 3,
+  "level": 1,
+  "gaya": [
+   "windows",
+   "atur"
+  ], "bar": "bawah",
+  "idle": 1209,
+  "k": "Susunannya mirip Windows dan hampir semua bagiannya bisa diatur."
+ },
+ "gnome": {
+  "t": "GNOME",
+  "nyaman": 8,
+  "berat": 3,
+  "level": 1,
+  "gaya": [
+   "modern"
+  ], "bar": "atas",
+  "idle": 894,
+  "k": "Bersih dan modern, enak dipakai dengan touchpad. Cara pakainya beda dari Windows."
+ },
+ "cinnamon": {
+  "t": "Cinnamon",
+  "nyaman": 4,
+  "berat": 2,
+  "level": 1,
+  "gaya": [
+   "windows"
+  ], "bar": "bawah",
+  "idle": 960,
+  "k": "Menu dan taskbar seperti Windows, langsung kebiasa."
+ },
+ "mate": {
+  "t": "MATE",
+  "nyaman": 3,
+  "berat": 1,
+  "hemat": true,
+  "level": 1,
+  "gaya": [
+   "ringan",
+   "windows"
+  ], "bar": "dua",
+  "idle": 835,
+  "k": "Gaya klasik dengan panel atas dan bawah. Ringan dan jarang berubah."
+ },
+ "budgie": {
+  "t": "Budgie",
+  "nyaman": 4,
+  "berat": 2,
+  "level": 1,
+  "gaya": [
+   "modern",
+   "windows"
+  ], "bar": "bawah",
+  "idle": 806,
+  "k": "Sederhana tapi tetap modern, lebih ringan dari GNOME."
+ },
+ "xfce": {
+  "t": "Xfce",
+  "nyaman": 3,
+  "berat": 1,
+  "hemat": true,
+  "level": 1,
+  "gaya": [
+   "ringan",
+   "atur"
+  ], "bar": "bawah",
+  "idle": 888,
+  "k": "Ringan dan stabil. Panelnya gampang disusun ulang."
+ },
+ "lxqt": {
+  "t": "LXQt",
+  "nyaman": 2,
+  "berat": 1,
+  "hemat": true,
+  "level": 1,
+  "gaya": [
+   "ringan"
+  ], "bar": "bawah",
+  "idle": 745,
+  "k": "Paling irit RAM di antara desktop yang lengkap."
+ },
+ "cosmic": {
+  "t": "COSMIC",
+  "nyaman": 8,
+  "berat": 3,
+  "level": 2,
+  "gaya": [
+   "modern",
+   "atur",
+   "keyboard"
+  ], "bar": "atas",
+  "k": "Desktop baru buatan System76. Bisa menata jendela otomatis."
+ },
+ "hyprland": {
+  "t": "Hyprland",
+  "nyaman": 4,
+  "berat": 2,
+  "level": 3,
+  "gaya": [
+   "keyboard",
+   "atur"
+  ], "bar": "ubin",
+  "k": "Jendela tertata otomatis dengan animasi halus. Diatur lewat file konfigurasi."
+ },
+ "niri": {
+  "t": "Niri",
+  "nyaman": 4,
+  "berat": 1,
+  "level": 3,
+  "gaya": [
+   "keyboard"
+  ], "bar": "ubin",
+  "k": "Jendela berjajar dan digeser menyamping, nyaman di layar kecil."
+ },
+ "sway": {
+  "t": "Sway",
+  "nyaman": 2,
+  "berat": 1,
+  "level": 3,
+  "gaya": [
+   "keyboard",
+   "ringan"
+  ], "bar": "ubin",
+  "k": "Penata jendela otomatis yang ringan, penerus i3 di Wayland."
+ },
+ "fluxbox": {
+  "t": "Fluxbox",
+  "nyaman": 2,
+  "berat": 1,
+  "hemat": true,
+  "level": 2,
+  "gaya": [
+   "ringan"
+  ], "bar": "bawah",
+  "k": "Sangat minimal: panel tipis dan menu klik kanan."
+ },
+ "icewm": {
+  "t": "IceWM",
+  "nyaman": 1,
+  "berat": 0,
+  "hemat": true,
+  "level": 2,
+  "gaya": [
+   "ringan"
+  ], "bar": "bawah",
+  "k": "Super ringan dengan tampilan era Windows lama."
+ }
+}

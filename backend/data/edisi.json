@@ -1,0 +1,164 @@
+{
+ "mint": {
+  "cinnamon": {},
+  "mate": {},
+  "xfce": {}
+ },
+ "zorin": {
+  "gnome": {
+   "versi": "Core",
+   "nyaman": 6,
+   "gaya": [
+    "windows",
+    "modern"
+   ], "bar": "tengah",
+   "namaDesktop": "Zorin Desktop",
+   "ketDesktop": "GNOME yang disusun ulang. Bisa diganti gaya Windows atau gaya lain dari satu menu."
+  }
+ },
+ "ubuntu": {
+  "gnome": {
+   "versi": "LTS", "bar": "kiri"
+  },
+  "kde": {
+   "nama": "Kubuntu 26.04",
+   "versi": "LTS",
+   "situs": "https://kubuntu.org/getkubuntu/",
+   "min": { "ram": 4, "disk": 25, "era": 2, "bit32": false
+   },
+   "catat": "Didukung 3 tahun, sampai April 2029. Ubuntu utama didukung lebih lama.",
+   "perkiraan": true,
+   "tambahan": ""
+  },
+  "cinnamon": {
+   "nama": "Ubuntu Cinnamon 26.04",
+   "versi": "LTS",
+   "situs": "https://ubuntucinnamon.org/",
+   "min": { "ram": 4, "disk": 25, "era": 2, "bit32": false
+   },
+   "catat": "Didukung 3 tahun, sampai April 2029. Ubuntu utama didukung lebih lama.",
+   "perkiraan": true,
+   "tambahan": ""
+  },
+  "budgie": {
+   "nama": "Ubuntu Budgie 26.04",
+   "versi": "LTS",
+   "situs": "https://ubuntubudgie.org/",
+   "min": { "ram": 4, "disk": 60, "era": 2, "bit32": false
+   },
+   "catat": "Didukung 3 tahun, sampai April 2029. Ubuntu utama didukung lebih lama.",
+   "tambahan": "prosesor 2,4 GHz"
+  },
+  "xfce": {
+   "nama": "Xubuntu 26.04",
+   "versi": "LTS",
+   "situs": "https://xubuntu.org/download/",
+   "min": { "ram": 1, "disk": 8.6, "era": 1, "bit32": false
+   },
+   "catat": "Didukung 3 tahun, sampai April 2029. Ubuntu utama didukung lebih lama.",
+   "tambahan": "yang disarankan RAM 2 GB dan disk 20 GB"
+  },
+  "lxqt": {
+   "nama": "Lubuntu 26.04",
+   "versi": "LTS",
+   "situs": "https://lubuntu.me/downloads/",
+   "min": { "ram": 1, "disk": 10, "era": 1, "bit32": false
+   },
+   "catat": "Didukung 3 tahun, sampai April 2029. Ubuntu utama didukung lebih lama.",
+   "tambahan": "enaknya RAM 2 GB"
+  }
+ },
+ "fedora": {
+  "gnome": {
+   "ketDesktop": "Edisi ini bernama Fedora Workstation. Tampilannya bersih dan modern, beda dari Windows."
+  },
+  "kde": {
+   "situs": "https://fedoraproject.org/kde/"
+  },
+  "cosmic": {
+   "situs": "https://fedoraproject.org/spins/"
+  },
+  "cinnamon": {
+   "situs": "https://fedoraproject.org/spins/"
+  },
+  "budgie": {
+   "situs": "https://fedoraproject.org/spins/"
+  },
+  "mate": {
+   "situs": "https://fedoraproject.org/spins/"
+  },
+  "xfce": {
+   "situs": "https://fedoraproject.org/spins/"
+  },
+  "lxqt": {
+   "situs": "https://fedoraproject.org/spins/"
+  },
+  "sway": {
+   "situs": "https://fedoraproject.org/spins/"
+  }
+ },
+ "mx": {
+  "xfce": { "bar": "kiri"
+  },
+  "kde": {
+   "min": { "ram": 2, "disk": 9, "era": 2, "bit32": false
+   },
+   "kernelLama": false
+  },
+  "fluxbox": {}
+ },
+ "antix": {
+  "icewm": {}
+ },
+ "debian": {
+  "gnome": {
+   "min": { "ram": 2, "disk": 10, "era": 2, "bit32": false
+   }
+  },
+  "kde": {
+   "min": { "ram": 2, "disk": 10, "era": 2, "bit32": false
+   }
+  },
+  "cinnamon": {
+   "min": { "ram": 2, "disk": 10, "era": 1, "bit32": false
+   }
+  },
+  "mate": {},
+  "xfce": {},
+  "lxqt": {}
+ },
+ "bazzite": {
+  "kde": {
+   "nyaman": 16
+  },
+  "gnome": {
+   "nyaman": 16
+  }
+ },
+ "cachyos": {
+  "kde": {},
+  "gnome": {},
+  "cosmic": {},
+  "budgie": {},
+  "cinnamon": {},
+  "mate": {},
+  "xfce": {},
+  "lxqt": {},
+  "hyprland": {},
+  "niri": {},
+  "sway": {}
+ },
+ "arch": {
+  "kde": {},
+  "gnome": {},
+  "cinnamon": {},
+  "cosmic": {},
+  "budgie": {},
+  "mate": {},
+  "xfce": {},
+  "lxqt": {},
+  "hyprland": {},
+  "niri": {},
+  "sway": {}
+ }
+}
