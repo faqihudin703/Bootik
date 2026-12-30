@@ -6,11 +6,13 @@
 //!   pasang-os-apa cek --terapkan     sama, lalu langsung pakai angka yang berubah
 //!   pasang-os-apa cek --otomatis     sama seperti pengecekan harian (lihat cek.rs)
 //!   pasang-os-apa usulan             lihat usulan data yang menunggu, lalu terima atau tolak
+//!   pasang-os-apa aturan             lihat atau ubah aturan kerja AI (lihat aturan.rs)
 //!   pasang-os-apa mcp                server MCP untuk aplikasi AI (lihat mcp.rs)
 //!   pasang-os-apa ekspor <berkas>    tulis salinan statis untuk web/
 //!
 //! Pengaturan lewat environment: ALAMAT, DB, WEB, CEK_HARI (0 = mati).
 
+mod aturan;
 mod cek;
 mod db;
 mod mcp;
@@ -51,6 +53,10 @@ async fn main() -> Result<(), Galat> {
             tokio::task::spawn_blocking(move || cek::jalankan(&gudang, mode)).await?
         }
         Some("usulan") => usulan::perintah(&gudang, &arg[1..]),
+        Some("aturan") => {
+            println!("{}", aturan::perintah(&gudang, &arg[1..])?);
+            Ok(())
+        }
         Some("mcp") => tokio::task::spawn_blocking(move || mcp::layani(&gudang)).await?,
         Some("ekspor") => {
             let berkas = arg.get(1).ok_or("tulis nama berkasnya, misalnya ../web/js/data/statis.js")?;
@@ -62,7 +68,7 @@ async fn main() -> Result<(), Galat> {
             println!("Tersimpan di {berkas}");
             Ok(())
         }
-        Some(lain) => Err(format!("perintah \"{lain}\" nggak dikenal. Pilihannya: cek, usulan, mcp, ekspor").into()),
+        Some(lain) => Err(format!("perintah \"{lain}\" nggak dikenal. Pilihannya: cek, usulan, aturan, mcp, ekspor").into()),
     }
 }
 

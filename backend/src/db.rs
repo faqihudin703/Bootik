@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS prosesor (id TEXT PRIMARY KEY, keluarga TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS grafis  (id TEXT PRIMARY KEY, urut REAL NOT NULL, data TEXT NOT NULL, tambahan INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS usulan  (no INTEGER PRIMARY KEY, jenis TEXT NOT NULL, sasaran TEXT NOT NULL, isi TEXT NOT NULL, sumber TEXT NOT NULL,
                                     alasan TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'menunggu', dibuat TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS dicek   (game TEXT PRIMARY KEY, tanggal TEXT NOT NULL, hasil TEXT NOT NULL, catatan TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS hasil   (kode TEXT PRIMARY KEY, jawaban TEXT NOT NULL, dibuat TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 ";
 
@@ -65,6 +66,7 @@ impl Gudang {
         let g = Gudang(Mutex::new(c));
         g.isi_awal()?;
         g.isi_perangkat()?;
+        g.pindahkan()?;
         Ok(g)
     }
 
@@ -142,6 +144,43 @@ impl Gudang {
         }
         t.execute("INSERT OR REPLACE INTO meta VALUES ('versi_perangkat', ?1)", [VERSI_PERANGKAT.to_string()])?;
         t.commit()?;
+        Ok(())
+    }
+
+    /// Sekali jalan untuk database dari versi lama: catatan syarat dulu tercampur dengan catatan soal Linux,
+    /// dan tanggal pengecekan belum dicatat.
+    fn pindahkan(&self) -> Result<(), Galat> {
+        // Versi lama bisa menyimpan situs Intel, AMD, atau NVIDIA sebagai halaman syarat game.
+        // Setelah dihapus, alamat bawaannya dipakai lagi (lihat situs_game).
+        self.kunci().execute_batch("UPDATE game SET data = json_remove(data, '$.situs') WHERE data ->> '$.situs' LIKE 'https://%'
+            AND (data ->> '$.situs' LIKE '%.intel.com/%' OR data ->> '$.situs' LIKE '%.amd.com/%' OR data ->> '$.situs' LIKE '%.nvidia.com/%');")?;
+        if self.meta("pindah_catat")?.is_some() {
+            return Ok(());
+        }
+        self.kunci().execute_batch("BEGIN;
+            UPDATE game SET data = json_set(data, '$.catatSyarat', data ->> '$.catat', '$.catat', '') WHERE id = 'phasmophobia' AND data ->> '$.catat' LIKE 'Syarat minimumnya untuk mode VR%';
+            UPDATE game SET data = json_set(data, '$.ssd', json('true'), '$.catat', '') WHERE id = 'bg3' AND data ->> '$.catat' LIKE 'Wajib%SSD%';
+            UPDATE game SET data = json_set(data, '$.catat', 'Edisi Bedrock nggak punya versi Linux.', '$.catatSyarat', substr(data ->> '$.catat', 40))
+                WHERE id = 'minecraft' AND data ->> '$.catat' LIKE 'Edisi Bedrock nggak punya versi Linux. Pakai grafis%';
+            UPDATE usulan SET isi = json_remove(json_set(isi, '$.catatSyarat', isi ->> '$.catat'), '$.catat') WHERE status = 'menunggu' AND sasaran = 'phasmophobia' AND isi ->> '$.catat' LIKE 'Syarat minimumnya untuk mode VR%';
+            UPDATE usulan SET isi = json_remove(json_set(isi, '$.ssd', json('true')), '$.catat') WHERE status = 'menunggu' AND sasaran = 'bg3' AND isi ->> '$.catat' LIKE 'Wajib%SSD%';
+            INSERT OR IGNORE INTO dicek (game, tanggal, hasil) SELECT sasaran, date(max(dibuat), 'localtime'), 'diusulkan' FROM usulan WHERE jenis = 'game' GROUP BY sasaran;
+            INSERT OR REPLACE INTO meta VALUES ('pindah_catat', '1');
+            COMMIT;")?;
+        Ok(())
+    }
+
+    pub fn meta(&self, kunci: &str) -> Result<Option<String>, Galat> {
+        Ok(self.kunci().query_row("SELECT nilai FROM meta WHERE kunci = ?1", [kunci], |r| r.get(0)).optional()?)
+    }
+
+    pub fn simpan_meta(&self, kunci: &str, nilai: &str) -> Result<(), Galat> {
+        self.kunci().execute("INSERT OR REPLACE INTO meta VALUES (?1, ?2)", params![kunci, nilai])?;
+        Ok(())
+    }
+
+    pub fn hapus_meta(&self, kunci: &str) -> Result<(), Galat> {
+        self.kunci().execute("DELETE FROM meta WHERE kunci = ?1", [kunci])?;
         Ok(())
     }
 
@@ -372,15 +411,60 @@ impl Gudang {
 
     // ---------- Usulan data (misalnya dari AI lewat MCP) ----------
 
+    /// Usulan untuk sasaran yang sama menggantikan yang masih menunggu, jadi nggak menumpuk.
+    /// Nomornya selalu baru, supaya yang disetujui pemilik pasti yang sudah dia baca.
     pub fn simpan_usulan(&self, u: &Usulan) -> Result<i64, Galat> {
-        let c = self.kunci();
-        let antre: i64 = c.query_row("SELECT count(*) FROM usulan WHERE status = 'menunggu'", [], |r| r.get(0))?;
+        let mut c = self.kunci();
+        let t = c.transaction()?;
+        t.execute("UPDATE usulan SET status = 'diganti' WHERE status = 'menunggu' AND jenis = ?1 AND sasaran = ?2", params![u.jenis, u.sasaran])?;
+        let antre: i64 = t.query_row("SELECT count(*) FROM usulan WHERE status = 'menunggu'", [], |r| r.get(0))?;
         if antre >= 200 {
             return Err("sudah ada 200 usulan yang menunggu, tinjau dulu".into());
         }
-        c.execute("INSERT INTO usulan (jenis, sasaran, isi, sumber, alasan) VALUES (?1, ?2, ?3, ?4, ?5)",
+        t.execute("INSERT INTO usulan (jenis, sasaran, isi, sumber, alasan) VALUES (?1, ?2, ?3, ?4, ?5)",
             params![u.jenis, u.sasaran, u.isi.to_string(), u.sumber, u.alasan])?;
-        Ok(c.last_insert_rowid())
+        let no = t.last_insert_rowid();
+        t.commit()?;
+        Ok(no)
+    }
+
+    pub fn usulan_ditolak(&self, jenis: &str, sasaran: &str) -> Result<Vec<(Value, String)>, Galat> {
+        let c = self.kunci();
+        let mut s = c.prepare("SELECT isi, sumber FROM usulan WHERE status = 'ditolak' AND jenis = ?1 AND sasaran = ?2")?;
+        let b = s.query_map([jenis, sasaran], |r| Ok((r.get::<_, String>(0)?, r.get(1)?)))?;
+        b.map(|b| {
+            let (isi, sumber) = b?;
+            Ok((serde_json::from_str(&isi)?, sumber))
+        }).collect()
+    }
+
+    pub fn data_game(&self, id: &str) -> Result<Option<Value>, Galat> {
+        let d: Option<String> = self.kunci().query_row("SELECT data FROM game WHERE id = ?1", [id], |r| r.get(0)).optional()?;
+        Ok(d.map(|d| serde_json::from_str(&d)).transpose()?)
+    }
+
+    // ---------- Giliran pengecekan game di luar Steam ----------
+
+    pub fn tandai_dicek(&self, game: &str, hasil: &str, catatan: &str) -> Result<(), Galat> {
+        self.kunci().execute("INSERT OR REPLACE INTO dicek VALUES (?1, date('now', 'localtime'), ?2, ?3)", params![game, hasil, catatan])?;
+        Ok(())
+    }
+
+    /// Game di luar Steam yang paling lama belum dicek. Yang usulannya masih menunggu dilewati,
+    /// begitu juga yang dicek dalam 7 hari terakhir kecuali `semua`.
+    pub fn giliran_cek(&self, jumlah: i64, semua: bool) -> Result<Vec<Value>, Galat> {
+        let c = self.kunci();
+        let mut s = c.prepare(
+            "SELECT g.data, d.tanggal, d.hasil FROM game g LEFT JOIN dicek d ON d.game = g.id
+             WHERE g.data ->> '$.steam' IS NULL AND NOT EXISTS (SELECT 1 FROM usulan u WHERE u.status = 'menunggu' AND u.sasaran = g.id)
+               AND (?2 OR d.tanggal IS NULL OR d.tanggal <= date('now', 'localtime', '-7 days'))
+             ORDER BY d.tanggal IS NOT NULL, d.tanggal, g.urut LIMIT ?1")?;
+        let b = s.query_map(params![jumlah, semua], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?, r.get::<_, Option<String>>(2)?)))?;
+        b.map(|b| {
+            let (d, tanggal, hasil) = b?;
+            let d: Value = serde_json::from_str(&d)?;
+            Ok(json!({ "id": d["id"], "nama": d["nama"], "situs": situs_game(&d), "terakhir_dicek": tanggal, "hasil_terakhir": hasil }))
+        }).collect()
     }
 
     pub fn usulan_menunggu(&self) -> Result<Vec<Usulan>, Galat> {

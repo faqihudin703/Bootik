@@ -596,7 +596,8 @@
   "disk": 2,
   "gpu": "NVIDIA GTX 950 / AMD Radeon RX 460 / Intel HD 530",
   "lewat": "native",
-  "catat": "Edisi Bedrock nggak punya versi Linux. Pakai grafis bawaan berarti butuh RAM 12 GB. Kalau grafismu tua, ganti Vulkan ke OpenGL di pengaturannya.",
+  "catat": "Edisi Bedrock nggak punya versi Linux.",
+  "catatSyarat": "Pakai grafis bawaan berarti butuh RAM 12 GB. Kalau grafismu tua, ganti Vulkan ke OpenGL di pengaturannya.",
   "cpu": "Intel Core i3-10100 / AMD Ryzen 3 3100",
   "saran": {
    "ram": 16,

@@ -16,6 +16,7 @@ export function nilaiGame(g, j) {
   if (g.ram && j.ram < Math.floor(g.ram)) kurang.push(`RAM ${j.ram} GB, mintanya ${angka(g.ram)} GB`);
   if (gpuMin && t.gpu && t.gpu < gpuMin * 0.88) kurang.push("kartu grafis");
   if (cpuMin && t.cpu && t.cpu < cpuMin * batasCpu) kurang.push("prosesor");
+  if (g.ssd && j.tipeDisk === "hdd") kurang.push("SSD, sekarang masih HDD");
   // Kalau yang kurang cuma diukur dari perkiraan penulis, jangan mengaku itu syarat resmi
   if (kurang.length) return { nilai: 0, kurang, kira: !tenagaSyaratGpu(g.gpu) && kurang.length === 1 && kurang[0] === "kartu grafis" };
   if (!gpuMin || !t.gpu) return { nilai: null, kurang };
@@ -28,7 +29,7 @@ export function nilaiGame(g, j) {
 
 /* "RAM 12 GB, GTX 1060, disk 60 GB" */
 export function tulisSyaratGame(x) {
-  return [x.ram && `RAM ${angka(x.ram)} GB`, x.gpu, x.cpu, x.disk && `disk ${angka(x.disk)} GB`].filter(Boolean).map(aman).join(", ");
+  return [x.ram && `RAM ${angka(x.ram)} GB`, x.gpu, x.cpu, x.disk && `disk ${angka(x.disk)} GB`, x.ssd && "wajib SSD"].filter(Boolean).map(aman).join(", ");
 }
 
 /* Bentuk hasilnya sama dengan cariJalan() di logika/aplikasi.js */

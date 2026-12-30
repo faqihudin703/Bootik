@@ -60,13 +60,33 @@ cargo run --release -- ekspor ../web/js/data/statis.js   # perbarui salinan stat
 
 Sebagian data nggak bisa dibaca mesin: situs yang menolak program, game di luar Steam, dan syarat setelah OS ganti versi utama. Untuk itu backend punya server MCP yang bisa disambungkan ke aplikasi AI. Nggak perlu API key di aplikasi ini.
 
-AI cuma punya tiga alat: `perlu_ditinjau`, `lihat_data`, dan `usulkan`. Nggak ada alat untuk mengubah data langsung. Usulannya diperiksa (jenis kolom, batas angka, alamat sumber), lalu menunggu persetujuanmu:
+| Alat | Gunanya |
+|---|---|
+| `baca_aturan` | Aturan kerja darimu, dibaca AI di awal |
+| `giliran_cek` | Game di luar Steam yang paling lama belum dicek, tanpa yang dicek 7 hari terakhir |
+| `perlu_ditinjau`, `lihat_data` | Yang bermasalah, dan isi data sekarang |
+| `usulkan` | Kirim perubahan untuk kamu setujui |
+| `tandai_dicek` | Catat bahwa satu game sudah dicek dan nggak berubah |
+
+Nggak ada alat untuk mengubah data atau aturan langsung. Usulannya diperiksa (jenis kolom, batas angka, alamat sumber). Kolom yang sama dengan data sekarang dibuang, usulan untuk game yang sama digabung, dan usulan yang persis sama dengan yang pernah ditolak nggak masuk lagi. Sisanya menunggu persetujuanmu:
 
 ```sh
 cargo run --release -- usulan             # lihat yang menunggu
 cargo run --release -- usulan terima 3
 cargo run --release -- usulan tolak 3
 ```
+
+Aturannya disimpan di database dan bisa kamu ubah kapan saja:
+
+```sh
+cargo run --release -- aturan                      # lihat semua
+cargo run --release -- aturan tambah "teksnya"
+cargo run --release -- aturan ubah 3 "teks barunya"
+cargo run --release -- aturan hapus 3
+cargo run --release -- aturan bawaan yakin         # kembali ke aturan bawaan
+```
+
+Untuk Hermes Agent, `sh hermes/pasang.sh` menambah perintah chat `/usulan`, `/terima`, `/tolak`, dan `/aturan`. Perintah itu jalan tanpa lewat AI.
 
 Menyambungkan ke Claude Code (pakai path lengkap):
 
@@ -101,7 +121,7 @@ Kunci Gemini ditaruh di `~/.hermes/.env` sebagai `GOOGLE_API_KEY`, jangan ikut d
 
 Yang bisa diusulkan: syarat OS, syarat game, game baru, seri prosesor, dan seri kartu grafis. Seri baru membawa `pola`, yaitu bentuk namanya dengan `#` untuk angka yang bebas, misalnya `ryzen # 11###`. Dari situ laci, kotak tempel, dan pembaca perangkat langsung mengenalinya tanpa mengubah kode.
 
-Contoh permintaan: "Cek perlu_ditinjau, cari syaratnya di situs resmi, lalu usulkan."
+Contoh permintaan: "Cek 4 game yang paling lama belum dicek" atau "Tambahkan game ini: Hades, Celeste". Langkah lengkapnya sudah ada di aturan.
 
 Usulan yang diterima tersimpan di database. Kalau nanti `VERSI_DATA` dinaikkan, tabel OS dan game diisi ulang dari `backend/data/`, jadi salin dulu yang mau dipertahankan ke sana. Seri prosesor dan grafis yang ditambahkan lewat usulan nggak ikut terhapus.
 
@@ -142,6 +162,8 @@ Menjalankan tes frontend (Node 22 ke atas, tanpa memasang apa pun): `npm run tes
 | `backend/src/main.rs` | Server dan perintah |
 | `backend/src/db.rs` | SQLite: tabel, isi awal, simpan hasil |
 | `backend/src/cek.rs` | Pembanding data dengan situs resmi, Steam, dan endoflife.date |
+| `backend/src/aturan.rs` | Aturan kerja AI |
+| `hermes/` | Perintah chat untuk Hermes Agent |
 | `backend/src/usulan.rs` | Memeriksa dan menerima usulan data |
 | `backend/src/mcp.rs` | Server MCP untuk aplikasi AI |
 | `backend/data/*.json` | Isi awal database. Kalau diubah, naikkan `VERSI_DATA` di `db.rs` (`VERSI_PERANGKAT` untuk prosesor dan grafis), lalu `ekspor` lagi. |

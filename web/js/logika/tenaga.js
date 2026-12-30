@@ -9,6 +9,7 @@ export function tenagaSatuGpu(teks, laptop = false) {
   const t = teks.toLowerCase().replace(/[()]/g, " ").replace(/(\d)-(xt|ti)/g, "$1 $2");
   let m;
   laptop = laptop || /laptop|mobile|max-q|notebook/.test(t);
+  if (/\b(geforce|nvidia) ?(fx ?)?[5-7][1-9]\d{2}\b|\b(ati|radeon) (x\d{3,4}|9[2-8]\d{2})\b/.test(t)) return 0.4;   // tahun 2002 sampai 2006
   if ((m = t.match(/\bmx ?(\d{3})/))) return GPU_MX[m[1]] || 25;
   if (/\b(80[456]0)s/.test(t)) return { 8040: 115, 8050: 160, 8060: 180 }[t.match(/80[456]0/)[0]];
   if ((m = t.match(/\b(6[1-8]0|7[4-8]0|8[2-9]0)m\b/)) && !/geforce|nvidia|gt/.test(t))

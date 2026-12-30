@@ -11,8 +11,11 @@ const LEWAT: [&str; 6] = ["native", "proton", "dwproton", "sober", "fortnite", "
 /// Periksa usulan mentah. Kolom yang nggak dikenal ditolak, bukan diabaikan,
 /// supaya pengusulnya tahu ada yang salah.
 pub fn periksa(g: &Gudang, jenis: &str, sasaran: &str, isi: &Value, sumber: &str, alasan: &str) -> Result<Usulan, Galat> {
-    if !sumber.starts_with("https://") || sumber.len() > 300 || sumber.contains(['"', '<', '>', ' ']) {
+    if !alamat_sah(sumber) {
         return Err("sumber harus alamat https halaman tempat datanya diambil".into());
+    }
+    if jenis.starts_with("game") && situs_perangkat(sumber) {
+        return Err("sumber harus halaman syarat gamenya, bukan situs Intel, AMD, atau NVIDIA".into());
     }
     let asal = isi.as_object().filter(|m| !m.is_empty()).ok_or("isi harus objek yang nggak kosong")?;
     if jenis == "seri_prosesor" || jenis == "seri_grafis" {
@@ -20,8 +23,8 @@ pub fn periksa(g: &Gudang, jenis: &str, sasaran: &str, isi: &Value, sumber: &str
         return Ok(Usulan { no: 0, jenis: jenis.into(), sasaran: sasaran.into(), isi, sumber: sumber.into(), alasan: rapikan(alasan) });
     }
     let boleh: &[&str] = match jenis {
-        "game" => &["ram", "disk", "cpu", "gpu", "saran", "catat", "lewat", "aacStatus"],
-        "game_baru" => &["nama", "grup", "ram", "disk", "cpu", "gpu", "saran", "catat", "lewat", "steam", "aac", "aacStatus"],
+        "game" => &["situs", "steam", "ram", "disk", "cpu", "gpu", "saran", "ssd", "catatSyarat", "catat", "lewat", "aacStatus"],
+        "game_baru" => &["nama", "grup", "ram", "disk", "cpu", "gpu", "saran", "ssd", "catatSyarat", "catat", "lewat", "steam", "aac", "aacStatus"],
         "os" => &["ram", "disk"],
         _ => return Err("jenis harus game, game_baru, os, seri_prosesor, atau seri_grafis".into()),
     };
@@ -62,6 +65,72 @@ pub fn periksa(g: &Gudang, jenis: &str, sasaran: &str, isi: &Value, sumber: &str
         bersih = lengkap;
     }
     Ok(Usulan { no: 0, jenis: jenis.into(), sasaran: sasaran.into(), isi: bersih, sumber: sumber.into(), alasan: rapikan(alasan) })
+}
+
+fn alamat_sah(u: &str) -> bool {
+    u.starts_with("https://") && u.len() <= 300 && !u.contains(['"', '<', '>', ' '])
+}
+
+/// Situs pembuat prosesor dan kartu grafis cuma untuk mengecek nama, bukan syarat game.
+pub fn situs_perangkat(u: &str) -> bool {
+    let tuan = u.trim_start_matches("https://").split('/').next().unwrap_or("").to_ascii_lowercase();
+    ["intel.com", "amd.com", "nvidia.com"].iter().any(|d| tuan == *d || tuan.ends_with(&format!(".{d}")))
+}
+
+/// Simpan usulan yang sudah diperiksa. Balasannya kalimat untuk pengusulnya.
+/// Usulan game digabung dengan yang masih menunggu, lalu kolom yang sama dengan data sekarang dibuang.
+pub fn ajukan(g: &Gudang, mut u: Usulan, paksa: bool) -> Result<String, Galat> {
+    let game = u.jenis == "game";
+    let antre = g.usulan_menunggu()?.into_iter().rfind(|a| a.jenis == u.jenis && a.sasaran == u.sasaran);
+    if game {
+        if let Some(a) = &antre {
+            let mut isi = a.isi.clone();
+            gabung(&mut isi, &u.isi);
+            u.isi = isi;
+        }
+        buang_yang_sama(&mut u.isi, &g.data_game(&u.sasaran)?.unwrap_or_default());
+        if u.isi.as_object().is_some_and(|i| i.is_empty()) {
+            if let Some(a) = &antre {
+                g.tandai_usulan(a.no, "diganti")?;
+            }
+            g.tandai_dicek(&u.sasaran, "sama", "")?;
+            return Ok("Nggak ada yang diusulkan, karena semua kolomnya sama dengan data sekarang. Sudah dicatat sebagai dicek.".into());
+        }
+    }
+    if let Some(a) = antre.as_ref().filter(|a| a.isi == u.isi && a.sumber == u.sumber) {
+        return Ok(format!("Usulan #{} dengan isi yang sama masih menunggu persetujuan pemilik web, jadi nggak perlu dikirim lagi.", a.no));
+    }
+    if !paksa && g.usulan_ditolak(&u.jenis, &u.sasaran)?.contains(&(u.isi.clone(), u.sumber.clone())) {
+        if game {
+            g.tandai_dicek(&u.sasaran, "sama", "usulan yang sama pernah ditolak")?;
+        }
+        return Ok("Nggak disimpan, karena pemilik web pernah menolak usulan dengan isi dan sumber yang persis sama.".into());
+    }
+    let no = g.simpan_usulan(&u)?;
+    if game {
+        g.tandai_dicek(&u.sasaran, "diusulkan", "")?;
+    }
+    let ganti = antre.map(|a| format!(" Menggantikan usulan #{}.", a.no)).unwrap_or_default();
+    Ok(format!("Usulan #{no} tersimpan dan menunggu persetujuan pemilik web.{ganti} Isinya: {}", u.isi))
+}
+
+fn gabung(tujuan: &mut Value, baru: &Value) {
+    for (k, v) in baru.as_object().into_iter().flatten() {
+        if v.is_object() && tujuan[k].is_object() { gabung(&mut tujuan[k], v) } else { tujuan[k] = v.clone() }
+    }
+}
+
+fn buang_yang_sama(isi: &mut Value, data: &Value) {
+    let Some(isi) = isi.as_object_mut() else { return };
+    isi.retain(|k, v| {
+        let ada = &data[k.as_str()];
+        if v.is_object() {
+            buang_yang_sama(v, ada);
+            return v.as_object().is_some_and(|o| !o.is_empty());
+        }
+        // 8 dan 8.0 angka yang sama
+        !(v == ada || v.as_f64().is_some() && v.as_f64() == ada.as_f64())
+    });
 }
 
 /// Seri prosesor atau kelompok grafis baru. Hasilnya sudah berbentuk sama dengan
@@ -149,6 +218,8 @@ fn kolom(k: &str, v: &Value) -> Result<Value, Galat> {
             let n = v.as_f64().filter(|n| *n >= 0.1 && *n <= if k == "ram" { 256.0 } else { 2000.0 }).ok_or_else(|| salah("harus angka dalam GB yang masuk akal"))?;
             Ok(json!(n))
         }
+        "ssd" => v.as_bool().map(|b| json!(b)).ok_or_else(|| salah("harus true atau false")),
+        "situs" => v.as_str().filter(|u| alamat_sah(u) && !situs_perangkat(u)).map(|u| json!(u)).ok_or_else(|| salah("harus alamat https halaman syarat gamenya")),
         "steam" => v.as_u64().filter(|n| *n > 0).map(|n| json!(n)).ok_or_else(|| salah("harus nomor app Steam")),
         _ => {
             let t = rapikan(v.as_str().ok_or_else(|| salah("harus teks"))?);
@@ -168,8 +239,11 @@ pub fn terima(g: &Gudang, u: &Usulan) -> Result<(), Galat> {
         // Halaman yang sudah kamu setujui jadi rujukan untuk pengecekan berikutnya
         "game" | "game_baru" => {
             let mut isi = u.isi.clone();
-            isi["situs"] = json!(u.sumber);
+            if isi["situs"].is_null() {
+                isi["situs"] = json!(u.sumber);
+            }
             if u.jenis == "game" { g.terapkan_game(&u.sasaran, &isi)? } else { g.tambah_game(&u.sasaran, &isi)? }
+            g.tandai_dicek(&u.sasaran, "diterima", "")?;
         }
         "seri_prosesor" => g.tambah_prosesor(&u.sasaran, &u.isi)?,
         "seri_grafis" => g.tambah_grafis(&u.sasaran, &u.isi)?,
@@ -243,6 +317,45 @@ mod tes {
         let baru = periksa(&g, "game_baru", "hades", &json!({ "nama": "Hades", "grup": "Santai dan petualangan", "lewat": "proton", "ram": 4 }), s, "").unwrap();
         terima(&g, &baru).unwrap();
         assert!(g.ada(false, "hades").unwrap());
+    }
+
+    #[test]
+    fn usulan_nggak_dobel_dan_yang_sama_dibuang() {
+        let g = Gudang::buka(":memory:").unwrap();
+        let s = "https://contoh.id/syarat";
+        let kirim = |isi: Value| ajukan(&g, periksa(&g, "game", "genshin", &isi, s, "tes").unwrap(), false).unwrap();
+        let antre = || g.usulan_menunggu().unwrap();
+        let data = g.data_game("genshin").unwrap().unwrap();
+        assert!(kirim(json!({ "ram": data["ram"], "saran": { "ram": data["saran"]["ram"] } })).starts_with("Nggak ada"));
+        kirim(json!({ "ram": data["ram"], "disk": 40, "cpu": "Salah 1" }));
+        assert_eq!(antre()[0].isi, json!({ "disk": 40.0, "cpu": "Salah 1" }));
+        let lama = antre()[0].no;
+        assert!(g.giliran_cek(20, true).unwrap().iter().all(|x| x["id"] != "genshin"));
+        // Ralat ke nilai sekarang ikut membuang angka lama yang masih menunggu
+        kirim(json!({ "ssd": true, "cpu": data["cpu"] }));
+        assert_eq!((antre().len(), &antre()[0].isi), (1, &json!({ "disk": 40.0, "ssd": true })));
+        assert!(perintah(&g, &["terima".into(), lama.to_string()]).is_err());   // nomor lama nggak bisa diterima
+        let no = antre()[0].no;
+        assert!(kirim(json!({ "ssd": true })).contains("masih menunggu"));
+        perintah(&g, &["tolak".into(), no.to_string()]).unwrap();
+        assert!(kirim(json!({ "ssd": true, "disk": 40 })).contains("pernah menolak"));
+        assert!(antre().is_empty());
+        // Sumber yang beda dianggap usulan baru, dan alamatnya saja juga bisa diralat
+        ajukan(&g, periksa(&g, "game", "genshin", &json!({ "ssd": true, "disk": 40 }), "https://lain.id/", "").unwrap(), false).unwrap();
+        assert_eq!(antre().len(), 1);
+        perintah(&g, &["tolak".into(), antre()[0].no.to_string()]).unwrap();
+        kirim(json!({ "situs": "https://resmi.id/syarat" }));
+        perintah(&g, &["terima".into(), antre()[0].no.to_string()]).unwrap();
+        assert_eq!(g.data_game("genshin").unwrap().unwrap()["situs"], "https://resmi.id/syarat");
+        assert!(periksa(&g, "game", "genshin", &json!({ "ram": 9 }), "https://www.intel.com/x", "").is_err());
+        assert!(!situs_perangkat("https://bukanintel.com/") && situs_perangkat("https://ark.intel.com/x"));
+        // Yang baru dicek nggak ditawarkan lagi selama seminggu, kecuali diminta
+        assert!(g.giliran_cek(50, false).unwrap().iter().all(|x| x["id"] != "genshin"));
+        assert!(g.giliran_cek(50, true).unwrap().iter().any(|x| x["id"] == "genshin"));
+        // Yang baru dicek pindah ke giliran paling akhir
+        let depan = g.giliran_cek(1, true).unwrap()[0]["id"].as_str().unwrap().to_string();
+        g.tandai_dicek(&depan, "sama", "").unwrap();
+        assert_eq!(g.giliran_cek(50, true).unwrap().last().unwrap()["id"], depan.as_str());
     }
 
     #[test]

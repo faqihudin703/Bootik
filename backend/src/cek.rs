@@ -185,6 +185,9 @@ fn baca_syarat(html: &str) -> Result<Value, Galat> {
             h[k] = json!((n * 100.0).round() / 100.0);
         }
     }
+    if Regex::new(r"(?i)\bSSD(?: (?:is|drive|storage|space|installation))* \(?required|requires? (?:an? )?SSD\b")?.is_match(&t) {
+        h["ssd"] = json!(true);
+    }
     for (k, label) in [("cpu", "Processor"), ("gpu", "Graphics")] {
         if let Some(m) = Regex::new(&format!(r"{label}:[|\s]*([^|]+)"))?.captures(&t) {
             let isi = rapikan(&m[1]);
@@ -235,6 +238,10 @@ fn bandingkan(data: &Value, baru: &Value, catatan: &mut Vec<String>) -> (Value, 
     }
     if saran.as_object().is_some_and(|s| !s.is_empty()) {
         ubah["saran"] = saran;
+    }
+    if baru["ssd"] == true && data["ssd"] != true {
+        catatan.push("wajib SSD".into());
+        ubah["ssd"] = json!(true);
     }
     (ubah, wajar)
 }
@@ -297,6 +304,10 @@ mod tes {
         let lama = json!({ "ram": 8, "disk": 1, "cpu": "Intel Core i5-8400", "gpu": "GTX 1060 dan RX 580", "saran": {} });
         let (ubah, wajar) = bandingkan(&lama, &h, &mut c);
         assert_eq!((ubah, wajar, c), (json!({ "ram": 12.0 }), true, vec!["RAM 8 jadi 12 GB".to_string()]));
+        assert_eq!(baca_syarat("<strong>Additional Notes:</strong> SSD required").unwrap(), json!({ "ssd": true }));
+        for bukan in ["SSD recommended, TPM required", "SSD not required", "Requires a 64-bit processor, SSD recommended"] {
+            assert_eq!(baca_syarat(bukan).unwrap(), json!({}), "{bukan}");
+        }
     }
 
     #[test]

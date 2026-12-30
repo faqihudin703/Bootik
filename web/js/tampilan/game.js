@@ -20,6 +20,7 @@ function kartuGame(a) {
   return `<div class="rute ${a.gagal ? "mati" : ""}"><span class="cap">${a.gagal ? "Nggak jalan" : a.asli ? "Jalan langsung" : a.dipakai.singkat}</span>
     <strong>${a.app.nama}</strong>
     ${a.gagal || a.nilai === null ? "" : `<p class="lancar l${a.nilai}">${a.kira ? "Kemungkinan berat" : KATA_LANCAR[a.nilai]}${a.kurang.length ? `: ${a.kurang.join(" dan ")}` : ""}</p>`}
+    ${a.game.catatSyarat && !a.gagal ? `<p>${a.game.catatSyarat}</p>` : ""}
     <p>${a.gagal ? a.alasan : a.teks}</p>
     ${tulisSyaratGame(a.game) ? `<details><summary>Syaratnya</summary><p><b>Minimum</b> ${tulisSyaratGame(a.game)}.</p>${a.game.saran && tulisSyaratGame(a.game.saran) ? `<p><b>Disarankan</b> ${tulisSyaratGame(a.game.saran)}.</p>` : ""}</details>` : ""}
     ${a.game.berubah && !a.asli ? "<p class=\"kurang\">Status anti-cheat-nya baru berubah. Cek dulu kabar terbarunya.</p>" : ""}

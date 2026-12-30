@@ -1,11 +1,12 @@
 /* Jalankan dengan: npm run tes (butuh Node 22 ke atas, tanpa memasang apa pun) */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { pasangData } from "../web/js/data/gudang.js";
+import { cariDataGame, pasangData } from "../web/js/data/gudang.js";
 import statis from "../web/js/data/statis.js";
 import { CONTOH } from "../web/js/data/pertanyaan.js";
 import { bacaCpu, bacaGpu } from "../web/js/logika/baca-nama.js";
 import { bacaSpek } from "../web/js/logika/baca-spek.js";
+import { nilaiGame } from "../web/js/logika/game.js";
 import { diDesktop } from "../web/js/logika/bentuk.js";
 import { grafisBawaan } from "../web/js/logika/igpu.js";
 import { kandidatCpu } from "../web/js/logika/kandidat.js";
@@ -70,4 +71,13 @@ test("bentuk komputer mengikuti tipe prosesor", () => {
   const pc = nama => diDesktop({ ...bacaCpu(nama), namaCpu: nama });
   for (const n of ["Core i5-12400F", "Core i5-2400", "Core i7-14700K", "Core i7-920", "Ryzen 5 5600X", "Ryzen 7 7800X3D", "Ryzen 5 5600G", "Core Ultra 7 265K", "Pentium G4560", "Core 2 Quad Q8400", "Xeon E5-2670 v3", "FX-6300", "A8-7600", "Athlon 3000G", "Ryzen Threadripper 3970X"]) assert.equal(pc(n), true, n);
   for (const n of ["Core i5-1240P", "Core i5-1135G7", "Core i5-8250U", "Core i7-13700HX", "Core i5-520M", "Core i7-4710HQ", "Core i3-N305", "Ryzen 5 PRO 4650U", "Ryzen 7 5800H", "Ryzen 9 7945HX3D", "Ryzen AI 9 HX 370", "Ryzen 7 250", "Core Ultra 7 155H", "Celeron N4020", "Core 2 Duo T6600", "A8-7410", "Athlon Silver 3050U", "Atom N270"]) assert.equal(pc(n), false, n);
+});
+
+test("syarat SSD dan kartu grafis jadul ikut dinilai", () => {
+  const mesin = { ram: 8, tipeDisk: "hdd", tenagaMesin: { cpu: 60, gpu: 20 } };
+  const lama = { ram: 2, cpu: "Pentium 4 3.0GHz", gpu: "Video card is 128 MB, NVidia 6600 or better, ATI X800 or better", saran: { gpu: "NVidia 7600 or better, ATI X1600 or better" } };
+  assert.equal(nilaiGame(lama, mesin).nilai, 2);
+  assert.deepEqual(nilaiGame({ ...lama, ssd: true }, mesin).kurang, ["SSD, sekarang masih HDD"]);
+  assert.equal(nilaiGame({ ...lama, ssd: true }, { ...mesin, tipeDisk: "ssd" }).nilai, 2);
+  assert.match(cariDataGame("minecraft").catatSyarat, /RAM 12 GB/);
 });
