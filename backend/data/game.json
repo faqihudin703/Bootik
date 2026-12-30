@@ -631,7 +631,7 @@
   "grup": "Santai dan petualangan",
   "ram": 2.5,
   "disk": 0.2,
-  "gpu": "128mb Video Memory, Shader Model 2.0+ / OpenGL 3.0+",
+  "gpu": "128mb Video Memory, capable of Shader Model 2.0+",
   "lewat": "native",
   "catat": "",
   "steam": 105600,
@@ -640,7 +640,8 @@
   "saran": {
    "ram": 4,
    "cpu": "Dual Core 3.0 Ghz",
-   "disk": 0.2
+   "disk": 0.2,
+   "gpu": "256mb Video Memory, capable of Shader Model 2.0+"
   },
   "kira": [
    1,
@@ -683,7 +684,8 @@
    "disk": 40,
    "cpu": "Intel Core i5-12400 / AMD Ryzen 5 5600X",
    "gpu": "GeForce RTX 3060 Ti / Radeon RX 6700 XT"
-  }
+  },
+  "ssd": true
  },
  {
   "id": "helldivers2",
@@ -733,18 +735,19 @@
   "grup": "Santai dan petualangan",
   "ram": 8,
   "disk": 105,
-  "gpu": "NVIDIA GeForce GTX 1630 (4GB VRAM)",
+  "gpu": "NVIDIA GeForce GTX 1630 (4GB VRAM) | AMD Radeon RX 6400 (4GB VRAM)",
   "lewat": "proton",
   "catat": "Ini cuma mode cerita. GTA Online ada di pilihan terpisah.",
   "steam": 3240220,
   "protondb": "gold",
-  "cpu": "Intel Core i7-4770",
+  "cpu": "Intel Core i7-4770 | AMD FX -9590",
   "saran": {
    "ram": 16,
    "disk": 105,
-   "cpu": "Intel Core i5-9600K",
-   "gpu": "NVIDIA GeForce RTX 3060 (8GB VRAM)"
-  }
+   "cpu": "Intel Core i5-9600K | AMD Ryzen 5 3600",
+   "gpu": "NVIDIA GeForce RTX 3060 (8GB VRAM) | AMD Radeon RX 6600XT (8GB VRAM)"
+  },
+  "ssd": true
  },
  {
   "id": "gtao",
@@ -752,20 +755,21 @@
   "grup": "Kompetitif",
   "ram": 8,
   "disk": 105,
-  "gpu": "NVIDIA GeForce GTX 1630 (4GB VRAM)",
+  "gpu": "NVIDIA GeForce GTX 1630 (4GB VRAM) | AMD Radeon RX 6400 (4GB VRAM)",
   "lewat": "blokir",
   "catat": "Rockstar menambahkan BattlEye pada September 2024 tanpa dukungan Linux.",
   "aac": "Grand Theft Auto V",
   "aacStatus": "Denied",
   "steam": 3240220,
   "protondb": "gold",
-  "cpu": "Intel Core i7-4770",
+  "cpu": "Intel Core i7-4770 | AMD FX -9590",
   "saran": {
    "ram": 16,
    "disk": 105,
-   "cpu": "Intel Core i5-9600K",
-   "gpu": "NVIDIA GeForce RTX 3060 (8GB VRAM)"
-  }
+   "cpu": "Intel Core i5-9600K | AMD Ryzen 5 3600",
+   "gpu": "NVIDIA GeForce RTX 3060 (8GB VRAM) | AMD Radeon RX 6600XT (8GB VRAM)"
+  },
+  "ssd": true
  },
  {
   "id": "eldenring",
@@ -803,7 +807,8 @@
    "disk": 70,
    "cpu": "Core i7-12700 or Ryzen 7 7800X3D",
    "gpu": "GeForce RTX 2060 SUPER or Radeon RX 5700 XT or Arc A770"
-  }
+  },
+  "ssd": true
  },
  {
   "id": "rdr2",
@@ -841,6 +846,7 @@
    "disk": 75,
    "cpu": "Intel Core i5-10400 or Intel Core i3-12100 or AMD Ryzen 5 3600",
    "gpu": "NVIDIA GeForce RTX 2060 Super(VRAM 8GB) or AMD Radeon RX 6600(VRAM 8GB)"
-  }
+  },
+  "ssd": true
  }
 ]

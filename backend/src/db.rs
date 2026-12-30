@@ -154,6 +154,11 @@ impl Gudang {
         // Setelah dihapus, alamat bawaannya dipakai lagi (lihat situs_game).
         self.kunci().execute_batch("UPDATE game SET data = json_remove(data, '$.situs') WHERE data ->> '$.situs' LIKE 'https://%'
             AND (data ->> '$.situs' LIKE '%.intel.com/%' OR data ->> '$.situs' LIKE '%.amd.com/%' OR data ->> '$.situs' LIKE '%.nvidia.com/%');")?;
+        // Rapikan game dan usulan dari versi lama: nomor Steam yang ketinggalan, dan spasi bekas tanda ™ di nama
+        self.kunci().execute_batch("UPDATE game SET data = json_set(data, '$.nama', replace(data ->> '$.nama', ' :', ':')) WHERE data ->> '$.nama' LIKE '% :%';
+            UPDATE game SET data = json_set(data, '$.steam', CAST(substr(data ->> '$.situs', 36) AS INTEGER))
+                WHERE data ->> '$.steam' IS NULL AND data ->> '$.situs' GLOB 'https://store.steampowered.com/app/[0-9]*';
+            UPDATE usulan SET isi = json_set(isi, '$.nama', replace(isi ->> '$.nama', ' :', ':')) WHERE status = 'menunggu' AND jenis = 'game_baru' AND isi ->> '$.nama' LIKE '% :%';")?;
         if self.meta("pindah_catat")?.is_some() {
             return Ok(());
         }

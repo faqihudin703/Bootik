@@ -21,6 +21,7 @@ export function tenagaSatuGpu(teks, laptop = false) {
     if (k) return GPU_RADEON_LAMA[k];
   }
   if ((m = t.match(/\barc.*?\b([ab]\d{3})(?!v|t)\b/))) return { b390: 110, b370: 90 }[m[1]] || GPU_ARC[m[1]] || null;
+  if ((m = t.match(/\bhd ?([2-4])([4-9])\d\d\b/)) && /radeon|\bati\b|\bamd\b/.test(t)) return m[2] < 7 ? 3 : m[1] === "4" ? 10 : 6;   // tahun 2007 sampai 2009
   if (/\barc\b/.test(t)) return /140v/.test(t) ? 62 : /130v/.test(t) ? 55 : /140t/.test(t) ? 55 : /130t/.test(t) ? 45 : 50;
   if (/iris/.test(t)) return /iris xe/.test(t) ? 32 : /pro.*580/.test(t) ? 30 : /plus.*6[45]5|g7|550/.test(t) ? 20 : /5100|6100/.test(t) ? 10 : 16;
   if (/uhd|\bhd\b|hd graphics/.test(t) && !/radeon|amd/.test(t)) {
@@ -31,6 +32,7 @@ export function tenagaSatuGpu(teks, laptop = false) {
   if ((m = t.match(/\b(rtx|gtx|gt|geforce|nvidia) ?(\d{3,4}) ?(ti|super|m)?\b/))) {
     const [, , no, akhir = ""] = m, k = no + (akhir === "m" ? "" : akhir);
     if (/^[89][46]00$/.test(no)) return 3;
+    if (/^[89]800$/.test(no)) return 8;
     return (laptop || akhir === "m") && GPU_NVIDIA_LAPTOP[k] || GPU_NVIDIA[k] || GPU_NVIDIA[no] || null;
   }
   return null;
@@ -45,7 +47,7 @@ function ingat(f) {
 /* Syarat game menulis beberapa kartu yang dianggap setara. Pakai yang paling ringan.
    Arc terpisah dilewati, karena biasanya ditulis jauh di bawah kartu lain di baris yang sama. */
 export const tenagaSyaratGpu = ingat(teks => {
-  const pecah = (teks || "").split(/\s*(?:\/|,|;| or | atau )\s*/i);
+  const pecah = (teks || "").split(/\s*(?:\/|\||,|;| or | atau )\s*/i);
   const nilai = pecah.filter(p => !/\barc a\d/i.test(p)).map(p => tenagaSatuGpu(p)).filter(Boolean);
   return nilai.length ? Math.min(...nilai) : null;
 });
@@ -83,8 +85,8 @@ export function tenagaCpu(cpu, gen, nama = "") {
   return satu * faktor * (0.35 + 0.65 * Math.min(inti, 7.5) / 6);
 }
 export const tenagaSyaratCpu = ingat(teks => {
-  const nilai = (teks || "").split(/\s*(?:\/|,|;| or | atau )\s*/i).map(p => {
-    const t = p.replace(/^ryzen (\d{4})/i, "ryzen 7 $1").replace(/\br([3579])[ -](\d{4})/i, "ryzen $1 $2").replace(/^(\d{4}\w*)$/, "ryzen $1").replace(/ryzen r?(\d)[- ](\d{4})/i, "ryzen $1 $2");
+  const nilai = (teks || "").split(/\s*(?:\/|\||,|;| or | atau )\s*/i).map(p => {
+    const t = p.replace(/\b(i[3579]) - (?=\d)/i, "$1-").replace(/^ryzen (\d{4})/i, "ryzen 7 $1").replace(/\br([3579])[ -](\d{4})/i, "ryzen $1 $2").replace(/^(\d{4}\w*)$/, "ryzen $1").replace(/ryzen r?(\d)[- ](\d{4})/i, "ryzen $1 $2");
     const c = bacaCpu(t);
     return c && tenagaCpu(c.cpu, c.gen, t);
   }).filter(Boolean);

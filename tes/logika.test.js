@@ -79,5 +79,9 @@ test("syarat SSD dan kartu grafis jadul ikut dinilai", () => {
   assert.equal(nilaiGame(lama, mesin).nilai, 2);
   assert.deepEqual(nilaiGame({ ...lama, ssd: true }, mesin).kurang, ["SSD, sekarang masih HDD"]);
   assert.equal(nilaiGame({ ...lama, ssd: true }, { ...mesin, tipeDisk: "ssd" }).nilai, 2);
+  // Pemisah | dan kartu tahun 2007 (Batman: Arkham Knight dan Arkham Origins)
+  const nilai = (gpu, tenaga) => nilaiGame({ ram: 2, gpu }, { ...mesin, tenagaMesin: { gpu: tenaga } }).nilai;
+  assert.equal(nilai("NVIDIA GeForce 8800 GTS / AMD Radeon HD 3850 or better", 3), 0);
+  assert.equal(nilai("NVIDIA GeForce GTX 660 (2 GB) | AMD Radeon HD 7870 (2 GB)", 20), 0);
   assert.match(cariDataGame("minecraft").catatSyarat, /RAM 12 GB/);
 });

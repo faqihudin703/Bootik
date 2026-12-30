@@ -178,18 +178,19 @@ fn syarat_steam(agen: &ureq::Agent, app: u64) -> Result<Value, Galat> {
 /// "<li><strong>Memory:</strong> 8 GB RAM" dan seterusnya jadi { ram, disk, cpu, gpu }.
 /// Kolom yang nggak ketemu nggak ditulis.
 fn baca_syarat(html: &str) -> Result<Value, Galat> {
-    let t = Regex::new(r"<[^>]+>")?.replace_all(html, "|").into_owned();
+    // Tag diganti tanda yang nggak mungkin ada di teksnya. Sebagian game memakai | di antara nama kartu.
+    let t = Regex::new(r"<[^>]+>")?.replace_all(html, "\u{1}").into_owned();
     let mut h = json!({});
-    for (k, label) in [("ram", "Memory"), ("disk", "(?:Storage|Hard Drive|Hard Disk Space)")] {
-        if let Some(n) = cari_gb(&format!(r"{label}:[|\s]*(\d+(?:\.\d+)?)\s*(GB|MB)"), &t)? {
+    for (k, label) in [("ram", "Memory"), ("disk", "(?:Storage|Hard Drive(?: Space)?|Hard Disk Space)")] {
+        if let Some(n) = cari_gb(&format!(r"{label}:[\x01\s]*(\d+(?:\.\d+)?)\s*(GB|MB)"), &t)? {
             h[k] = json!((n * 100.0).round() / 100.0);
         }
     }
     if Regex::new(r"(?i)\bSSD(?: (?:is|drive|storage|space|installation))* \(?required|requires? (?:an? )?SSD\b")?.is_match(&t) {
         h["ssd"] = json!(true);
     }
-    for (k, label) in [("cpu", "Processor"), ("gpu", "Graphics")] {
-        if let Some(m) = Regex::new(&format!(r"{label}:[|\s]*([^|]+)"))?.captures(&t) {
+    for (k, label) in [("cpu", "Processor"), ("gpu", "(?:Graphics|Video Card)")] {
+        if let Some(m) = Regex::new(&format!(r"{label}:[\x01\s]*(?:{label}:\s*)?([^\x01]+)"))?.captures(&t) {
             let isi = rapikan(&m[1]);
             if !isi.is_empty() {
                 h[k] = json!(isi);
@@ -305,6 +306,7 @@ mod tes {
         let (ubah, wajar) = bandingkan(&lama, &h, &mut c);
         assert_eq!((ubah, wajar, c), (json!({ "ram": 12.0 }), true, vec!["RAM 8 jadi 12 GB".to_string()]));
         assert_eq!(baca_syarat("<strong>Additional Notes:</strong> SSD required").unwrap(), json!({ "ssd": true }));
+        assert_eq!(baca_syarat("<strong>Graphics:</strong> Graphics: GTX 660 (2 GB) | HD 7870<br><strong>Hard Drive Space:</strong> 20 GB").unwrap(), json!({ "disk": 20.0, "gpu": "GTX 660 (2 GB) | HD 7870" }));
         for bukan in ["SSD recommended, TPM required", "SSD not required", "Requires a 64-bit processor, SSD recommended"] {
             assert_eq!(baca_syarat(bukan).unwrap(), json!({}), "{bukan}");
         }

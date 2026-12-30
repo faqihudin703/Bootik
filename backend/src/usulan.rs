@@ -52,6 +52,9 @@ pub fn periksa(g: &Gudang, jenis: &str, sasaran: &str, isi: &Value, sumber: &str
         return Err("usulan os butuh ram dan disk".into());
     }
     if jenis == "game_baru" {
+        if let (true, Some(n)) = (bersih["steam"].is_null(), nomor_steam(sumber)) {
+            bersih["steam"] = json!(n);
+        }
         for k in ["nama", "grup", "lewat"] {
             if bersih[k].is_null() {
                 return Err(format!("game baru butuh {k}").into());
@@ -65,6 +68,11 @@ pub fn periksa(g: &Gudang, jenis: &str, sasaran: &str, isi: &Value, sumber: &str
         bersih = lengkap;
     }
     Ok(Usulan { no: 0, jenis: jenis.into(), sasaran: sasaran.into(), isi: bersih, sumber: sumber.into(), alasan: rapikan(alasan) })
+}
+
+/// "https://store.steampowered.com/app/550/" jadi 550
+fn nomor_steam(sumber: &str) -> Option<u64> {
+    sumber.strip_prefix("https://store.steampowered.com/app/")?.split(['/', '?']).next()?.parse().ok()
 }
 
 fn alamat_sah(u: &str) -> bool {
@@ -229,6 +237,8 @@ fn kolom(k: &str, v: &Value) -> Result<Value, Galat> {
                 "aacStatus" => ["Supported", "Running", "Planned", "Broken", "Denied"].contains(&t.as_str()),
                 _ => !t.is_empty(),
             };
+            // "Batman™: Arkham" tanpa ™ jangan jadi "Batman : Arkham"
+            let t = if k == "nama" { t.replace(" :", ":") } else { t };
             if sah { Ok(json!(t)) } else { Err(salah("nilainya nggak dikenal")) }
         }
     }
@@ -317,6 +327,8 @@ mod tes {
         let baru = periksa(&g, "game_baru", "hades", &json!({ "nama": "Hades", "grup": "Santai dan petualangan", "lewat": "proton", "ram": 4 }), s, "").unwrap();
         terima(&g, &baru).unwrap();
         assert!(g.ada(false, "hades").unwrap());
+        let b = periksa(&g, "game_baru", "batman", &json!({ "nama": "Batman\u{2122}: Arkham", "grup": "Santai dan petualangan", "lewat": "proton" }), "https://store.steampowered.com/app/208650/", "").unwrap();
+        assert_eq!((b.isi["nama"].as_str(), b.isi["steam"].as_u64()), (Some("Batman: Arkham"), Some(208650)));
     }
 
     #[test]
