@@ -15,6 +15,7 @@ Banyak komputer lama nggak lolos syarat Windows 11, sementara pilihan distro Lin
 - **Mengisi spek dengan tiga cara:** pilih sendiri, baca dari browser, atau tempel teks dari aplikasi info sistem.
 - **Menjelaskan alasannya.** Skor tiap OS bisa dibuka rinciannya, bukan cuma angka akhir.
 - **Mencarikan jalan keluar aplikasi.** Butuh Microsoft Office tapi RAM cuma 2 GB? Ada pengganti atau cara lewat Wine.
+- **Memilih kebiasaan pakai** dari daftar, lalu mengatur seberapa sering.
 - **Menilai game.** Spekmu dibandingkan dengan syarat resminya, lalu dicek bisa jalan di Linux atau nggak.
 - **Menyarankan upgrade** kalau memang ada pengaruhnya.
 - **Distronya bisa ditambah** lewat bot, misalnya Manjaro atau Kali Linux, tanpa mengubah kode.
@@ -69,5 +70,6 @@ Nilai pemakaian, batas RAM yang lega, dan kekuatan prosesor atau kartu grafis ad
 
 - Bootstrap 5.3.3, font Gabarito dan Instrument Sans dari Google Fonts
 - Rust dengan axum, tokio, tower-http, rusqlite, serde_json, regex, ureq, dan getrandom
-- Data: situs resmi tiap OS, endoflife.date, spesifikasi prosesor AMD, dataset toUpperCase78/intel-processors (cuma untuk pengujian), Steam, ProtonDB, Are We Anti-Cheat Yet, WineHQ AppDB, CodeWeavers, dan ComputingForGeeks
-- Claude (AI) untuk menulis kode, mencari data, dan menguji
+- Data: situs resmi tiap OS, endoflife.date, spesifikasi prosesor AMD, dataset toUpperCase78/intel-processors (cuma untuk pengujian), Steam, ProtonDB, Are We Anti-Cheat Yet, WineHQ AppDB, CodeWeavers, ComputingForGeeks, serta skor 3DMark dari technical.city dan notebookcheck.net
+- Hermes Agent dengan Gemini, untuk mengusulkan pembaruan data lewat Telegram. Semua usulan disetujui manual.
+- Claude (AI) untuk menulis sebagian besar kode dan dokumentasi, mencari data, dan menguji
