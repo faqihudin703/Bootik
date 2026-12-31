@@ -1,9 +1,10 @@
 /* Membaca kotak tempel: hasil perintah di data/perintah.js, atau tulisan bebas
    seperti "Ryzen 5 4650U, RAM 16 GB, SSD 512 GB". */
 import { GRAFIS } from "../data/grafis.js";
-import { langkahTerdekat } from "../data/pertanyaan.js";
+import { LANGKAH_RAM, langkahTerdekat } from "../data/pertanyaan.js";
 import { bacaCpu, bacaGpu, rapikan, rapikanNamaCpu, rapikanNamaGpu } from "./baca-nama.js";
 import { grafisBawaan } from "./igpu.js";
+import { bacaMemori } from "./memori-grafis.js";
 import { bacaOS } from "./os-kini.js";
 
 /* Laptop bisa punya dua GPU: ambil satu bawaan dan satu terpisah, masing-masing yang terkuat */
@@ -15,9 +16,22 @@ function pilahGpu(daftar) {
 /* ---------- Angka ke pilihan form ----------
    Kapasitas yang kebaca selalu sedikit di bawah label tokonya
    (RAM 8 GB kebaca 7,4 dan disk 512 GB kebaca 477). */
-const keRam = gb => gb >= 27 ? 32 : gb >= 13.5 ? 16 : gb >= 10.5 ? 12 : gb >= 6.6 ? 8 : gb >= 4.9 ? 6 : gb >= 3.3 ? 4 : gb >= 1.5 ? 2 : 1;
+const keRam = gb => LANGKAH_RAM.find(n => n >= gb * 0.995) || LANGKAH_RAM.at(-1);
 export const keDisk = gb => langkahTerdekat(gb * 1.074);   // GiB ke GB di label toko
 const keGB = (n, satuan) => parseFloat(String(n).replace(",", ".")) * (/t/i.test(satuan) ? 1000 : 1);
+
+/* Tipe RAM. Windows melaporkannya sebagai nomor dari standar SMBIOS, Linux sebagai nama. */
+const SMBIOS = { 20: "1", 21: "2", 24: "3", 26: "4", 34: "5", 27: "lp", 28: "lp", 29: "lp", 30: "lp", 35: "lp" };
+function bacaTipeRam(teks) {
+  const nomor = teks.match(/^ramtype\s*:\s*(.*)$/im)?.[1].split(/\s+/).find(n => SMBIOS[n]);
+  if (nomor) return SMBIOS[nomor];
+  // Kartu grafis juga ada yang memakai DDR3 atau DDR4, misalnya GT 1030 DDR4
+  for (const p of teks.split(/[\n,;|+]/)) {
+    const m = p.match(/(?:^|[^a-z])(lp)?ddr-?([1-5])/i);
+    if (m && !bacaGpu(p)) return m[1] ? "lp" : m[2];
+  }
+  return /^memory_device_\d+_type=ddr\s*$/im.test(teks) ? "1" : undefined;
+}
 
 /* ---------- Kotak tempel ----------
    Menerima hasil perintah di atas, atau tulisan bebas seperti
@@ -51,12 +65,20 @@ export function bacaSpek(mentah) {
   if (h.cpu && !h.tebakCpu) {
     const b = grafisBawaan(h.cpu, h.gen, h.namaCpu);
     if (!h.gpu && b.gpu !== "tahu") { h.gpu = b.gpu; h.namaGpu = b.nama; h.gpuOtomatis = true; }
-    else if (["hd", "radeong", "uhd7"].includes(h.gpu) && !b.tebak && b.gpu !== "tanpa") { h.gpu = b.gpu; h.namaGpu = b.nama || h.namaGpu; }
+    else if (["hd", "radeong", "uhd7", "vega"].includes(h.gpu) && !b.tebak && b.gpu !== "tanpa") { h.gpu = b.gpu; h.namaGpu = b.nama || h.namaGpu; }
   }
 
-  // RAM
+  h.memori = bacaMemori(teks);
+
+  h.tipeRam = bacaTipeRam(teks);
+
+  // RAM. "2x8 GB" dijumlahkan, dan angka di "DDR4" dibuang supaya nggak dikira kapasitas.
+  const teksRam = teks.replace(/\b(lp)?ddr-?\d?[lx]?(-\d{3,5})?\b/gi, "ddr").replace(/\b([1-8])\s*x\s*(\d+)\s*gb/gi, (_, a, b) => `${a * b} GB`);
   if ((m = teks.match(/memtotal\s*:\s*(\d+)\s*kb/i))) h.ram = keRam(m[1] / 1048576);
-  else if ((m = teks.match(/\bram\b[^\d\n]{0,14}(\d+(?:[.,]\d+)?)\s*gb/i) || teks.match(/(\d+(?:[.,]\d+)?)\s*gb\s*(?:ram|lpddr|ddr|memory|memori)/i))) h.ram = keRam(keGB(m[1], "g"));
+  // fastfetch dan neofetch: "Memory: 5.12 GiB / 13.52 GiB", dxdiag: "Available OS Memory: 6014MB RAM"
+  else if ((m = teks.match(/^(?:memory|memori|ram)\s*:\s*[\d.,]+\s*[gm]i?b\s*\/\s*([\d.,]+)\s*([gm])i?b/im) || teks.match(/available os memory\s*:\s*(\d+)\s*(m)b/i)))
+    h.ram = keRam(parseFloat(m[1].replace(",", ".")) / (/m/i.test(m[2]) ? 1024 : 1));
+  else if ((m = teksRam.match(/\bram\b[^\d\n]{0,14}(\d+(?:[.,]\d+)?)\s*gb/i) || teksRam.match(/(\d+(?:[.,]\d+)?)\s*gb\s*(?:ram|lpddr|ddr|memory|memori)/i))) h.ram = keRam(keGB(m[1], "g"));
 
   // Disk: utamakan SSD, lalu yang paling besar
   const disk = [];

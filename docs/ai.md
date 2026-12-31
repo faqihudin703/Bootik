@@ -91,6 +91,7 @@ hermes gateway restart
 | --- | --- |
 | `/usulan` | Lihat usulan yang menunggu |
 | `/terima 3 4`, `/tolak 5` | Putuskan satu atau beberapa usulan |
+| `/hapus os manjaro`, `/hapus game rdr2`, `/hapus kebiasaan vm` | Hapus data. OS, aplikasi, dan kebiasaan bawaan nggak bisa dihapus |
 | `/aturan` | Lihat aturan kerja AI |
 | `/aturan tambah ...`, `/aturan ubah 3 ...`, `/aturan hapus 3` | Ubah aturannya |
 
@@ -104,8 +105,29 @@ hermes tools disable terminal code_execution --platform telegram
 
 `perlu_ditinjau` dan `lihat_data` menyertakan alamat situs resminya. Untuk game Steam alamatnya disusun dari nomor aplikasinya, sisanya dari kolom `situs` di `backend/data/game.json`. Kalau usulan disetujui, alamat sumbernya disimpan jadi rujukan berikutnya.
 
-Yang bisa diusulkan: syarat OS, syarat game, game baru, seri prosesor, dan seri kartu grafis. Seri baru membawa `pola`, yaitu bentuk namanya dengan `#` untuk angka yang bebas, misalnya `ryzen # 11###`. Dari situ laci, kotak tempel, dan pembaca perangkat langsung mengenalinya tanpa mengubah kode.
+Yang bisa diusulkan: OS (syarat, keterangan, tingkat kesulitan, nilai kecocokan), distro baru, game (nama, kelompok, syarat, catatan, nomor Steam, alamat situs, dan cara jalan di Linux), game baru, seri prosesor, seri kartu grafis, skor kekuatan perangkat, serta aplikasi dan jalur penggantinya di Linux. Catatan dihapus dengan mengirim teks kosong. Nama OS nggak bisa diganti, karena mengikuti nomor versinya. Seri baru membawa `pola`, yaitu bentuk namanya dengan `#` untuk angka yang bebas, misalnya `ryzen # 11###`. Kolom `ddr` berisi tipe RAM yang didukung, misalnya `[4, 5]`, dan dianggap DDR5 kalau kosong. Dari situ laci, kotak tempel, dan pembaca perangkat langsung mengenalinya tanpa mengubah kode.
 
-Contoh permintaan: "Cek 4 game yang paling lama belum dicek" atau "Tambahkan game ini: Hades, Celeste". Langkah lengkapnya sudah ada di aturan.
+| Jenis | Id | Contoh permintaan |
+| --- | --- | --- |
+| `os_baru` | `manjaro` | "Tambahkan Manjaro dan Kali Linux" |
+| `kebiasaan` | `web` | "Ganti nama kebiasaan web jadi Internetan", "Sembunyikan kebiasaan server" |
+| `kebiasaan_baru` | `vm` | "Tambahkan kebiasaan Mesin virtual, campuran ngoding dan server" |
+| `skor` | `nvidia:5090`, `radeonbawaan:780` | "Cek skor Radeon 780M di technical.city" |
+| `jalur` | `office:onlyoffice` | "Tambahkan WPS Office sebagai pengganti Office" |
+| `aplikasi`, `aplikasi_baru` | `office` | "Tambahkan FL Studio beserta penggantinya di Linux" |
 
-Usulan yang diterima tersimpan di database. Kalau nanti `VERSI_DATA` dinaikkan, tabel OS dan game diisi ulang dari `backend/data/`, jadi salin dulu yang mau dipertahankan ke sana. Seri prosesor dan grafis yang ditambahkan lewat usulan nggak ikut terhapus.
+Distro baru mewarisi nilai kecocokan dari distro yang paling mirip (`mirip`), lalu cuma boleh digeser paling jauh 2 angka. Jadi AI nggak bisa memenangkan satu distro dengan memberi nilai 10 semua. Distro pengujian keamanan seperti Kali ditandai `khusus: keamanan`, dan baru ditawarkan kalau slider "Belajar keamanan siber" dipakai. Kalau `produk` diisi nama distronya di endoflife.date, versinya ikut diperbarui tiap hari. Syarat RAM dan disk-nya diingatkan untuk dibaca ulang tiap tiga bulan.
+
+Distro yang bisa dipasang tanpa desktop punya edisi `tanpa` di daftar desktop-nya. Edisi itu cuma ditawarkan kalau slider "Server rumahan" dipakai, dan punya syarat RAM dan disk sendiri. Untuk distro yang sudah ada, minta "Tambahkan edisi tanpa desktop ke CachyOS", lalu syaratnya diusulkan dengan id `cachyos:tanpa`.
+
+Kebiasaan tambahan nggak punya nilai sendiri di tiap OS. Nilainya rata-rata dari kebiasaan dasar di `campuran`, lalu boleh digeser paling jauh 2 angka untuk OS tertentu. Jadi AI nggak perlu mengarang angka, dan distro yang ditambahkan belakangan langsung ikut dinilai. Delapan kebiasaan dasar bisa diganti namanya atau disembunyikan, tapi nggak bisa dihapus karena dipakai rumusnya.
+
+Kelompok aplikasi di laci: Kantor, Desain dan video, Musik dan suara, Teknik, Game, dan Lainnya.
+
+Skor yang berubah lebih dari dua kali lipat ditolak kecuali dikirim dengan `paksa`, karena biasanya salah satuan. Rumus skor OS dan cara membaca nama perangkat tetap di kode, jadi nggak bisa diubah AI.
+
+Contoh permintaan lain: "Cek 4 game yang paling lama belum dicek" atau "Tambahkan game ini: Hades, Celeste". Langkah lengkapnya sudah ada di aturan.
+
+Usulan yang diterima tersimpan di database. Kalau nanti `VERSI_DATA` dinaikkan, tabel OS dan game diisi ulang dari `backend/data/`, jadi salin dulu yang mau dipertahankan ke sana. Seri prosesor, grafis, skor, dan aplikasi yang sudah diubah lewat usulan nggak ikut tertimpa.
+
+Kalau bot berhenti dengan `same_tool_failure_halt`, artinya usulannya ditolak delapan kali dalam satu giliran, dan Hermes memutusnya supaya nggak berputar terus. Alasan penolakannya menyebut semua kolom yang salah, jadi mulai lagi dengan `/new` dan minta satu usulan saja. Alasan itu juga ada di log Hermes.

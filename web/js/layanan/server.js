@@ -20,6 +20,6 @@ export async function ambilData() {
 export const ambilHasil = kode => tanya(`api/hasil/${kode}`);
 
 /* Simpan jawaban dan kembalikan kodenya. Nama perangkat dan OS sekarang sengaja nggak dikirim. */
-export async function simpanHasil({ cpu, gen, gpu, gpu2, tipeDisk, sikap, gaya, ram, disk, level, saklar32, guna, wajib, game }) {
-  return (await tanya("api/hasil", { cpu, gen, gpu, gpu2, tipeDisk, sikap, gaya, ram, disk, level, saklar32, guna, wajib, game })).kode;
+export async function simpanHasil({ cpu, gen, gpu, gpu2, tipeDisk, sikap, gaya, ram, tipeRam, disk, level, saklar32, guna, wajib, game }) {
+  return (await tanya("api/hasil", { cpu, gen, gpu, gpu2, tipeDisk, sikap, gaya, ram, tipeRam, disk, level, saklar32, guna, wajib, game })).kode;
 }

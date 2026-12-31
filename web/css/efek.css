@@ -1,0 +1,59 @@
+/* Efek kecil. Semuanya punya alasan: kaca cuma dipakai kalau ada gambar di belakangnya, dan
+   gerakan cuma muncul sebagai jawaban atas yang dilakukan pengguna. Pengunjung web ini banyak yang
+   komputernya tua, jadi kacanya cuma beberapa panel dan nggak ada animasi yang jalan terus. */
+
+/* Warna wallpaper OS yang menang, diisi tampilan/komputer.js. Didaftarkan supaya bisa berubah pelan-pelan. */
+@property --wp { syntax: "<color>"; inherits: true; initial-value: #306273; }
+@property --wp-a { syntax: "<color>"; inherits: true; initial-value: #285463; }
+@property --wp-b { syntax: "<color>"; inherits: true; initial-value: #204552; }
+:root { transition: --wp .7s ease, --wp-a .7s ease, --wp-b .7s ease; }
+
+/* Bagian hasil: wallpaper, dan jendela kaca di atasnya */
+.hasil { overflow: hidden; }
+/* Di layar sempit gambarnya tetap selebar ini dan dipotong pinggirnya, supaya bukitnya tetap landai */
+.wallpaper { position: absolute; top: 0; left: 50%; width: max(100%, 1500px); height: 100%; transform: translateX(-50%); pointer-events: none; }
+.wallpaper path:first-child { fill: var(--wp-a); }
+.wallpaper path:last-child { fill: var(--wp-b); }
+.hasil > .container-xl { position: relative; }
+.hasil .upgrade, .hasil .syarat, .hasil .kotak, .hasil .kini {
+  color: #fff; background: rgb(255 255 255 / .13); border: 1px solid rgb(255 255 255 / .3);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 14px 34px -18px rgb(0 0 0 / .55);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35);
+}
+.hasil .kotak .label, .hasil .kotak small { color: #fff; }
+.hasil .kotak:hover:enabled { background: rgb(255 255 255 / .2); }
+.hasil .kotak:disabled:hover { background: rgb(255 255 255 / .13); }
+.hasil .ganti { background: #fff; }
+.hasil .btn-outline-light:not(:hover) { --bs-btn-border-color: rgb(255 255 255 / .75); }
+#namaJuara.ganti-nama { animation: ganti-nama .4s ease-out; }
+@keyframes ganti-nama { from { opacity: 0; transform: translateY(12px); } }
+
+/* Bar hasil di HP, dan halaman di belakang laci */
+.bar-hasil { background: rgb(29 43 49 / .86); border: 1px solid rgb(255 255 255 / .16); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+.offcanvas-backdrop.show { opacity: 1; }
+.offcanvas-backdrop { background: rgb(32 69 82 / .45); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+
+/* Tombol dan pilihan terasa ditekan */
+.btn, .contoh, .pil, .kotak, .ganti, .sistem, .baris, .upgrade button { transition: background-color .16s, border-color .16s, color .16s, transform .16s, box-shadow .16s; }
+.btn:active, .contoh:active, .pil:active, .kotak:active:enabled, .sistem:active, .baris:active, .upgrade button:active { transform: scale(.98); }
+.isi .kotak:hover { border-color: var(--utama); background: #fff; }
+.isi .kotak:hover .ganti { background: var(--utama-tua); color: #fff; }
+input[type=range]::-webkit-slider-thumb { transition: transform .16s, box-shadow .16s; }
+input[type=range]::-moz-range-thumb { transition: transform .16s, box-shadow .16s; }
+input[type=range]:active::-webkit-slider-thumb { transform: scale(1.14); box-shadow: 0 0 0 7px rgb(48 98 115 / .16); }
+input[type=range]:active::-moz-range-thumb { transform: scale(1.14); box-shadow: 0 0 0 7px rgb(48 98 115 / .16); }
+
+/* Yang baru ditambahkan kelihatan masuk, dan yang sudah dipilih di laci bertanda */
+.geser.masuk { animation: masuk .35s ease-out; }
+@keyframes masuk { from { opacity: 0; transform: translateY(-8px); } }
+.laci .baris[aria-pressed=true]::after { content: ""; flex: none; width: 9px; height: 16px; margin: -4px 6px 0 0; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.balok i { transition: width .45s ease-out; }
+
+/* Browser atau pengaturan yang nggak mau tembus pandang */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hasil .upgrade, .hasil .syarat, .hasil .kotak, .hasil .kini { background: rgb(0 0 0 / .28); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hasil .upgrade, .hasil .syarat, .hasil .kotak, .hasil .kini { background: var(--wp-b); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .bar-hasil { background: var(--tinta); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

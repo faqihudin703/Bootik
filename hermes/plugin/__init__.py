@@ -1,4 +1,4 @@
-"""Perintah /usulan, /terima, /tolak, dan /aturan. Dijalankan langsung, tanpa lewat AI."""
+"""Perintah /usulan, /terima, /tolak, /hapus, dan /aturan. Dijalankan langsung, tanpa lewat AI."""
 import subprocess
 
 
@@ -10,7 +10,7 @@ def jalankan(perintah, *arg):
         return f"Gagal menjalankan: {e}"
     if h.returncode == 0:
         return h.stdout.strip() or "Selesai."
-    return "Gagal: " + (h.stderr or h.stdout).strip().removeprefix("Error: ").strip('"')
+    return "Gagal: " + (h.stderr or h.stdout).strip().removeprefix("Error: ").strip('"').replace('\\"', '"')
 
 
 def lihat(_teks):
@@ -27,6 +27,13 @@ def putuskan(tindakan):
     return f
 
 
+def hapus(teks):
+    arg = teks.split()
+    if len(arg) != 2 or arg[0] not in ("os", "game", "aplikasi", "kebiasaan") or not (arg[1].isascii() and arg[1].isalnum()):
+        return "Tulis jenis dan id-nya, misalnya /hapus os manjaro atau /hapus game rdr2. Ini nggak bisa dibatalkan."
+    return jalankan("usulan", "hapus", *arg)
+
+
 def aturan(teks):
     arg = teks.split()
     hasil = jalankan("aturan", *arg)
@@ -39,4 +46,5 @@ def register(ctx):
     ctx.register_command("usulan", lihat, description="Lihat usulan data yang menunggu")
     ctx.register_command("terima", putuskan("terima"), description="Terima usulan", args_hint="<nomor>")
     ctx.register_command("tolak", putuskan("tolak"), description="Tolak usulan", args_hint="<nomor>")
+    ctx.register_command("hapus", hapus, description="Hapus OS, game, aplikasi, atau kebiasaan", args_hint="<jenis> <id>")
     ctx.register_command("aturan", aturan, description="Lihat atau ubah aturan kerja AI", args_hint="[tambah|ubah|hapus]")

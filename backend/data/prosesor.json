@@ -1,77 +1,77 @@
 {
   "ryzen": { "t": "AMD Ryzen", "merek": "amd", "gen": [
-    {"v":"ai400","t":"Ryzen AI 400","k":"AI 7 450, AI 9 HX 475","s":"Ryzen AI 400","era":4,"tenaga":2,"avx2":true,"vk":"ya","baru":true},
-    {"v":"aimax","t":"Ryzen AI Max","k":"AI Max 385, AI Max+ 395","s":"Ryzen AI Max","era":4,"tenaga":2,"avx2":true,"vk":"ya","baru":true},
-    {"v":"ai300","t":"Ryzen AI 300","k":"AI 5 340, AI 9 HX 370","s":"Ryzen AI 300","era":4,"tenaga":2,"avx2":true,"vk":"ya","baru":true},
-    {"v":"200","t":"Ryzen 100 dan 200","k":"Ryzen 7 170, Ryzen 7 250","s":"Ryzen 100/200","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"9000","t":"Seri 9000 ke atas","k":"9600X, 9800X3D, 9955HX","s":"Ryzen 9000","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"8000","t":"Seri 8000","k":"8600G, 8840U, 8845HS","s":"Ryzen 8000","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"7000","t":"Seri 7000","k":"7520U, 7735HS, 7800X3D","s":"Ryzen 7000","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"6000","t":"Seri 6000","k":"6600H, 6800U, 6900HS","s":"Ryzen 6000","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"5000","t":"Seri 5000","k":"5500U, 5600H, 5600X","s":"Ryzen 5000","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"4000","t":"Seri 4000","k":"4500U, 4600H, 4650U","s":"Ryzen 4000","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"3000","t":"Seri 3000","k":"3200U, 3500U, 3600","s":"Ryzen 3000","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"2000","t":"Seri 2000 desktop","k":"2600, 2700X","s":"Ryzen 2000","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"2000u","t":"Seri 2000 berakhiran G, U, H","k":"2200G, 2500U, 2700U","s":"Ryzen 2000U/G","era":3,"tenaga":2,"avx2":true,"vk":"ya","catat":"Ryzen 2000 berakhiran G, U, dan H nggak ada di daftar resmi Windows 11, beda dengan Ryzen 2600 atau 2700 versi desktop."},
-    {"v":"1000","t":"Seri 1000","k":"1600, 1700X","s":"Ryzen 1000","era":3,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"z","t":"Ryzen Z","k":"Z1 Extreme, Z2, di handheld","s":"Ryzen Z","era":4,"tenaga":2,"avx2":true,"vk":"ya"}
+    {"v":"ai400","t":"Ryzen AI 400","k":"AI 7 450, AI 9 HX 475","s":"Ryzen AI 400","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya","baru":true},
+    {"v":"aimax","t":"Ryzen AI Max","k":"AI Max 385, AI Max+ 395","s":"Ryzen AI Max","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya","baru":true},
+    {"v":"ai300","t":"Ryzen AI 300","k":"AI 5 340, AI 9 HX 370","s":"Ryzen AI 300","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya","baru":true},
+    {"v":"200","t":"Ryzen 100 dan 200","k":"Ryzen 7 170, Ryzen 7 250","s":"Ryzen 100/200","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"9000","t":"Seri 9000 ke atas","k":"9600X, 9800X3D, 9955HX","s":"Ryzen 9000","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"8000","t":"Seri 8000","k":"8600G, 8840U, 8845HS","s":"Ryzen 8000","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"7000","t":"Seri 7000","k":"7520U, 7735HS, 7800X3D","s":"Ryzen 7000","era":4,"ddr":[4,5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"6000","t":"Seri 6000","k":"6600H, 6800U, 6900HS","s":"Ryzen 6000","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"5000","t":"Seri 5000","k":"5500U, 5600H, 5600X","s":"Ryzen 5000","era":4,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"4000","t":"Seri 4000","k":"4500U, 4600H, 4650U","s":"Ryzen 4000","era":4,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"3000","t":"Seri 3000","k":"3200U, 3500U, 3600","s":"Ryzen 3000","era":4,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"2000","t":"Seri 2000 desktop","k":"2600, 2700X","s":"Ryzen 2000","era":4,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"2000u","t":"Seri 2000 berakhiran G, U, H","k":"2200G, 2500U, 2700U","s":"Ryzen 2000U/G","era":3,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya","catat":"Ryzen 2000 berakhiran G, U, dan H nggak ada di daftar resmi Windows 11, beda dengan Ryzen 2600 atau 2700 versi desktop."},
+    {"v":"1000","t":"Seri 1000","k":"1600, 1700X","s":"Ryzen 1000","era":3,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"z","t":"Ryzen Z","k":"Z1 Extreme, Z2, di handheld","s":"Ryzen Z","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya"}
   ] },
   "core": { "t": "Intel Core i3, i5, i7, i9", "merek": "intel", "gen": [
-    {"v":"seri","t":"Core 3, 5, 7 tanpa huruf i","k":"Core 5 120U, Core 7 240H","s":"Core seri 1/2","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"14","t":"Gen 14","k":"i5-14400, i7-14650HX","s":"Core i gen 14","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"13","t":"Gen 13","k":"i5-1335U, i7-13620H","s":"Core i gen 13","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"12","t":"Gen 12","k":"i3-1215U, i5-12450H","s":"Core i gen 12","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"11","t":"Gen 11","k":"i3-1115G4, i5-1135G7","s":"Core i gen 11","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"10","t":"Gen 10","k":"i3-10110U, i5-1035G1","s":"Core i gen 10","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"9","t":"Gen 9","k":"i5-9300H, i7-9750H","s":"Core i gen 9","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"8","t":"Gen 8","k":"i5-8250U, i7-8550U","s":"Core i gen 8","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"7","t":"Gen 7","k":"i3-7020U, i5-7200U","s":"Core i gen 7","era":3,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"6","t":"Gen 6","k":"i3-6006U, i5-6200U","s":"Core i gen 6","era":3,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"5","t":"Gen 5","k":"i3-5005U, i5-5200U","s":"Core i gen 5","era":3,"tenaga":1,"avx2":true,"vk":"tidak"},
-    {"v":"4","t":"Gen 4","k":"i3-4030U, i5-4210U","s":"Core i gen 4","era":3,"tenaga":1,"avx2":true,"vk":"tidak"},
-    {"v":"3","t":"Gen 3","k":"i3-3217U, i5-3320M","s":"Core i gen 3","era":2,"tenaga":1,"avx2":false,"vk":"tidak"},
-    {"v":"2","t":"Gen 2","k":"i3-2350M, i5-2410M","s":"Core i gen 2","era":2,"tenaga":1,"avx2":false,"vk":"tidak"},
-    {"v":"1","t":"Gen 1","k":"i3-380M, i5-520M","s":"Core i gen 1","era":2,"tenaga":1,"avx2":false,"vk":"tidak"}
+    {"v":"seri","t":"Core 3, 5, 7 tanpa huruf i","k":"Core 5 120U, Core 7 240H","s":"Core seri 1/2","era":4,"ddr":[4,5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"14","t":"Gen 14","k":"i5-14400, i7-14650HX","s":"Core i gen 14","era":4,"ddr":[4,5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"13","t":"Gen 13","k":"i5-1335U, i7-13620H","s":"Core i gen 13","era":4,"ddr":[4,5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"12","t":"Gen 12","k":"i3-1215U, i5-12450H","s":"Core i gen 12","era":4,"ddr":[4,5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"11","t":"Gen 11","k":"i3-1115G4, i5-1135G7","s":"Core i gen 11","era":4,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"10","t":"Gen 10","k":"i3-10110U, i5-1035G1","s":"Core i gen 10","era":4,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"9","t":"Gen 9","k":"i5-9300H, i7-9750H","s":"Core i gen 9","era":4,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"8","t":"Gen 8","k":"i5-8250U, i7-8550U","s":"Core i gen 8","era":4,"ddr":[4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"7","t":"Gen 7","k":"i3-7020U, i5-7200U","s":"Core i gen 7","era":3,"ddr":[3,4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"6","t":"Gen 6","k":"i3-6006U, i5-6200U","s":"Core i gen 6","era":3,"ddr":[3,4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"5","t":"Gen 5","k":"i3-5005U, i5-5200U","s":"Core i gen 5","era":3,"ddr":[3],"tenaga":1,"avx2":true,"vk":"tidak"},
+    {"v":"4","t":"Gen 4","k":"i3-4030U, i5-4210U","s":"Core i gen 4","era":3,"ddr":[3],"tenaga":1,"avx2":true,"vk":"tidak"},
+    {"v":"3","t":"Gen 3","k":"i3-3217U, i5-3320M","s":"Core i gen 3","era":2,"ddr":[3],"tenaga":1,"avx2":false,"vk":"tidak"},
+    {"v":"2","t":"Gen 2","k":"i3-2350M, i5-2410M","s":"Core i gen 2","era":2,"ddr":[3],"tenaga":1,"avx2":false,"vk":"tidak"},
+    {"v":"1","t":"Gen 1","k":"i3-380M, i5-520M","s":"Core i gen 1","era":2,"ddr":[3],"tenaga":1,"avx2":false,"vk":"tidak"}
   ] },
   "ultra": { "t": "Intel Core Ultra", "merek": "intel", "gen": [
-    {"v":"3","t":"Seri 3","k":"Ultra 5 338H, Ultra 7 358H","s":"Core Ultra seri 3","era":4,"tenaga":2,"avx2":true,"vk":"ya","baru":true},
-    {"v":"2","t":"Seri 2","k":"Ultra 5 225H, Ultra 7 258V","s":"Core Ultra seri 2","era":4,"tenaga":2,"avx2":true,"vk":"ya","baru":true},
-    {"v":"1","t":"Seri 1","k":"Ultra 5 125H, Ultra 7 155H","s":"Core Ultra seri 1","era":4,"tenaga":2,"avx2":true,"vk":"ya"}
+    {"v":"3","t":"Seri 3","k":"Ultra 5 338H, Ultra 7 358H","s":"Core Ultra seri 3","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya","baru":true},
+    {"v":"2","t":"Seri 2","k":"Ultra 5 225H, Ultra 7 258V","s":"Core Ultra seri 2","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya","baru":true},
+    {"v":"1","t":"Seri 1","k":"Ultra 5 125H, Ultra 7 155H","s":"Core Ultra seri 1","era":4,"ddr":[5],"tenaga":2,"avx2":true,"vk":"ya"}
   ] },
   "celeron": { "t": "Intel Celeron, Pentium, N-series", "merek": "intel", "gen": [
-    {"v":"n","t":"Intel N-series","k":"N95, N100, N200, i3-N305","s":"Intel N-series","era":4,"tenaga":1,"avx2":true,"vk":"ya"},
-    {"v":"baru","t":"Celeron atau Pentium 2018 ke atas","k":"N4000, N4020, N5100","s":"Celeron 2018+","era":4,"tenaga":0,"avx2":false,"vk":"ya"},
-    {"v":"tengah","t":"Celeron atau Pentium 2013–2017","k":"N2840, N3060, N3350","s":"Celeron 2013–17","era":3,"tenaga":0,"avx2":false,"vk":"mungkin"},
-    {"v":"lama","t":"Celeron atau Pentium sebelum 2013","k":"B815, 1000M, T4500","s":"Celeron lama","era":2,"tenaga":0,"avx2":false,"vk":"tidak"}
+    {"v":"n","t":"Intel N-series","k":"N95, N100, N200, i3-N305","s":"Intel N-series","era":4,"ddr":[4,5],"tenaga":1,"avx2":true,"vk":"ya"},
+    {"v":"baru","t":"Celeron atau Pentium 2018 ke atas","k":"N4000, N4020, N5100","s":"Celeron 2018+","era":4,"ddr":[4],"tenaga":0,"avx2":false,"vk":"ya"},
+    {"v":"tengah","t":"Celeron atau Pentium 2013–2017","k":"N2840, N3060, N3350","s":"Celeron 2013–17","era":3,"ddr":[3,4],"tenaga":0,"avx2":false,"vk":"mungkin"},
+    {"v":"lama","t":"Celeron atau Pentium sebelum 2013","k":"B815, 1000M, T4500","s":"Celeron lama","era":2,"ddr":[2,3],"tenaga":0,"avx2":false,"vk":"tidak"}
   ] },
   "amdlain": { "t": "AMD Athlon, seri A, E, FX", "merek": "amd", "gen": [
-    {"v":"baru","t":"Athlon 2019 ke atas","k":"3000G, Silver 3050U, Gold 3150U","s":"Athlon baru","era":4,"tenaga":1,"avx2":true,"vk":"ya"},
-    {"v":"200","t":"Athlon 200GE sampai 240GE","k":"Desktop","s":"Athlon 200GE","era":3,"tenaga":1,"avx2":true,"vk":"ya"},
-    {"v":"apu","t":"Seri A, E, FX","k":"E1, A4-9125, A8-7410","s":"AMD seri A/E","era":3,"tenaga":0,"avx2":false,"vk":"mungkin"},
-    {"v":"lawas","t":"Sebelum 2011","k":"Athlon 64 X2, Turion, Phenom","s":"Athlon lawas","era":1,"tenaga":0,"avx2":false,"vk":"tidak"}
+    {"v":"baru","t":"Athlon 2019 ke atas","k":"3000G, Silver 3050U, Gold 3150U","s":"Athlon baru","era":4,"ddr":[4],"tenaga":1,"avx2":true,"vk":"ya"},
+    {"v":"200","t":"Athlon 200GE sampai 240GE","k":"Desktop","s":"Athlon 200GE","era":3,"ddr":[4],"tenaga":1,"avx2":true,"vk":"ya"},
+    {"v":"apu","t":"Seri A, E, FX","k":"E1, A4-9125, A8-7410","s":"AMD seri A/E","era":3,"ddr":[3,4],"tenaga":0,"avx2":false,"vk":"mungkin"},
+    {"v":"lawas","t":"Sebelum 2011","k":"Athlon 64 X2, Turion, Phenom","s":"Athlon lawas","era":1,"ddr":[1,2,3],"tenaga":0,"avx2":false,"vk":"tidak"}
   ] },
   "xeon": { "t": "Intel Xeon bekas server dan workstation", "merek": "intel", "gen": [
-    {"v":"w","t":"Xeon W dan E, 2017 ke atas","k":"W-2145, E-2224, E-2276G","s":"Xeon W/E","era":4,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"5","t":"Xeon v5 dan v6","k":"E3-1230 v5, E3-1240 v6","s":"Xeon v5/v6","era":3,"tenaga":2,"avx2":true,"vk":"ya"},
-    {"v":"4","t":"Xeon v4","k":"E5-2650 v4, E5-2680 v4","s":"Xeon v4","era":3,"tenaga":2,"avx2":true,"vk":"tidak"},
-    {"v":"3","t":"Xeon v3","k":"E3-1231 v3, E5-2670 v3","s":"Xeon v3","era":3,"tenaga":2,"avx2":true,"vk":"tidak"},
-    {"v":"2","t":"Xeon v2","k":"E3-1230 v2, E5-2650 v2","s":"Xeon v2","era":2,"tenaga":1,"avx2":false,"vk":"tidak"},
-    {"v":"1","t":"Xeon E3 dan E5 tanpa huruf v","k":"E3-1230, E5-2670","s":"Xeon E3/E5","era":2,"tenaga":1,"avx2":false,"vk":"tidak"},
-    {"v":"0","t":"Xeon sebelum 2011","k":"X5650, X3440, E5450","s":"Xeon lawas","era":1,"tenaga":1,"avx2":false,"vk":"tidak"}
+    {"v":"w","t":"Xeon W dan E, 2017 ke atas","k":"W-2145, E-2224, E-2276G","s":"Xeon W/E","era":4,"ddr":[4,5],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"5","t":"Xeon v5 dan v6","k":"E3-1230 v5, E3-1240 v6","s":"Xeon v5/v6","era":3,"ddr":[3,4],"tenaga":2,"avx2":true,"vk":"ya"},
+    {"v":"4","t":"Xeon v4","k":"E5-2650 v4, E5-2680 v4","s":"Xeon v4","era":3,"ddr":[4],"tenaga":2,"avx2":true,"vk":"tidak"},
+    {"v":"3","t":"Xeon v3","k":"E3-1231 v3, E5-2670 v3","s":"Xeon v3","era":3,"ddr":[3,4],"tenaga":2,"avx2":true,"vk":"tidak"},
+    {"v":"2","t":"Xeon v2","k":"E3-1230 v2, E5-2650 v2","s":"Xeon v2","era":2,"ddr":[3],"tenaga":1,"avx2":false,"vk":"tidak"},
+    {"v":"1","t":"Xeon E3 dan E5 tanpa huruf v","k":"E3-1230, E5-2670","s":"Xeon E3/E5","era":2,"ddr":[3],"tenaga":1,"avx2":false,"vk":"tidak"},
+    {"v":"0","t":"Xeon sebelum 2011","k":"X5650, X3440, E5450","s":"Xeon lawas","era":1,"ddr":[2,3],"tenaga":1,"avx2":false,"vk":"tidak"}
   ] },
   "atom": { "t": "Intel Atom", "merek": "intel", "gen": [
-    {"v":"z","t":"Tablet dan 2-in-1","k":"Z3735F, x5-Z8350","s":"Atom Z","era":3,"tenaga":0,"avx2":false,"vk":"tidak","catat":"Banyak perangkat Atom Z cuma bisa boot UEFI 32-bit. Pastikan file ISO yang kamu ambil mendukungnya."},
-    {"v":"64","t":"Netbook 64-bit","k":"N450, N455, N570","s":"Atom 64-bit","era":1,"tenaga":0,"avx2":false,"vk":"tidak"},
-    {"v":"32","t":"Netbook 32-bit","k":"N270, N280, Z520","s":"Atom 32-bit","era":1,"tenaga":0,"avx2":false,"vk":"tidak","bit32":true}
+    {"v":"z","t":"Tablet dan 2-in-1","k":"Z3735F, x5-Z8350","s":"Atom Z","era":3,"ddr":[3],"tenaga":0,"avx2":false,"vk":"tidak","catat":"Banyak perangkat Atom Z cuma bisa boot UEFI 32-bit. Pastikan file ISO yang kamu ambil mendukungnya."},
+    {"v":"64","t":"Netbook 64-bit","k":"N450, N455, N570","s":"Atom 64-bit","era":1,"ddr":[2,3],"tenaga":0,"avx2":false,"vk":"tidak"},
+    {"v":"32","t":"Netbook 32-bit","k":"N270, N280, Z520","s":"Atom 32-bit","era":1,"ddr":[2],"tenaga":0,"avx2":false,"vk":"tidak","bit32":true}
   ] },
   "lawas": { "t": "Core 2 Duo, Pentium 4, dan seangkatannya", "merek": "intel", "gen": [
-    {"v":"64","t":"Core 2 Duo atau Quad","k":"T6600, E7500, Q8400","s":"Core 2","era":1,"tenaga":0,"avx2":false,"vk":"tidak"},
-    {"v":"32","t":"Pentium 4, M, Core Duo","k":"Kebanyakan cuma 32-bit","s":"Pentium lawas","era":1,"tenaga":0,"avx2":false,"vk":"tidak","bit32":true}
+    {"v":"64","t":"Core 2 Duo atau Quad","k":"T6600, E7500, Q8400","s":"Core 2","era":1,"ddr":[2,3],"tenaga":0,"avx2":false,"vk":"tidak"},
+    {"v":"32","t":"Pentium 4, M, Core Duo","k":"Kebanyakan cuma 32-bit","s":"Pentium lawas","era":1,"ddr":[1,2],"tenaga":0,"avx2":false,"vk":"tidak","bit32":true}
   ] },
   "tahu": { "t": "Nggak tahu, pakai tahun saja", "merek": "", "gen": [
-    {"v":"4","t":"2018 ke atas","k":"","s":"2018 ke atas","era":4,"tenaga":null,"vk":"ya"},
-    {"v":"3","t":"2013–2017","k":"","s":"2013–2017","era":3,"tenaga":null,"vk":"mungkin"},
-    {"v":"2","t":"2010–2012","k":"","s":"2010–2012","era":2,"tenaga":null,"avx2":false,"vk":"tidak"},
-    {"v":"1","t":"Sebelum 2010","k":"","s":"sebelum 2010","era":1,"tenaga":null,"avx2":false,"vk":"tidak"}
+    {"v":"4","t":"2018 ke atas","k":"","s":"2018 ke atas","era":4,"ddr":[4,5],"tenaga":null,"vk":"ya"},
+    {"v":"3","t":"2013–2017","k":"","s":"2013–2017","era":3,"ddr":[3,4],"tenaga":null,"vk":"mungkin"},
+    {"v":"2","t":"2010–2012","k":"","s":"2010–2012","era":2,"ddr":[2,3],"tenaga":null,"avx2":false,"vk":"tidak"},
+    {"v":"1","t":"Sebelum 2010","k":"","s":"sebelum 2010","era":1,"ddr":[1,2,3],"tenaga":null,"avx2":false,"vk":"tidak"}
   ] }
 }

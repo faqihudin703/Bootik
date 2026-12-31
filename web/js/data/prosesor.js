@@ -8,6 +8,7 @@
      avx2   : instruksi yang diminta Photoshop baru dan dipakai CachyOS
      vk     : dukungan Vulkan 1.3 grafis BAWAAN prosesor itu
      baru   : lebih aman dengan distro yang kernel-nya baru
+     ddr    : tipe RAM yang didukung, misalnya [4, 5]
      bit32  : nggak bisa menjalankan sistem 64-bit
      pola, gpu : cuma di seri yang ditambahkan belakangan. Bentuk namanya
                  (lihat logika/pola.js) dan grafis bawaannya */

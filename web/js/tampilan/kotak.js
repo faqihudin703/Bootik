@@ -3,7 +3,10 @@
 import { GRAFIS } from "../data/grafis.js";
 import { PROSESOR, genDari } from "../data/prosesor.js";
 import { keadaan } from "../keadaan.js";
+import { memoriGrafis, tulisMemori } from "../logika/memori-grafis.js";
+import { infoRam } from "../logika/memori-ram.js";
 import { cekKombinasi } from "../logika/perangkat.js";
+import { awalBesar } from "../util.js";
 import { $ } from "./dom.js";
 
 export function gambarKotak(juara) {
@@ -13,6 +16,7 @@ export function gambarKotak(juara) {
   $("subCpu").textContent = j.cpu === "tahu" ? `Komputer keluaran ${c.s}` : j.namaCpu ? `${PROSESOR[j.cpu].t}, ${c.t}` : `Misalnya ${c.k}`;
   $("tampilGpu").textContent = j.namaGpu || g.t;
   $("subGpu").textContent = j.namaGpu ? (j.gpu === "tahu" ? "" : j.gpu === "radeong" && /Vega/.test(j.namaGpu) ? "Di sistem tertulis \u201cAMD Radeon Graphics\u201d" : g.grup) : g.k;
+  if (memoriGrafis(j)) $("subGpu").textContent = tulisMemori(j.memori);
   const g2 = GRAFIS[j.gpu2], perlu = j.gpu === "tanpa" && !g2;
   $("labelGpu2").textContent = j.gpu === "tanpa" ? "Kartu grafis" : "Kartu grafis kedua";
   $("tampilGpu2").textContent = g2 ? j.namaGpu2 || g2.t : perlu ? "Belum diisi" : "Nggak ada";
@@ -23,12 +27,13 @@ export function gambarKotak(juara) {
   const os = juara.os, n = juara.edisi.length + juara.edisiGugur.length;
   $("kotakEdisi").style.display = os.desktop ? "" : "none";
   $("kotakEdisi").disabled = n < 2;
-  $("tampilEdisi").textContent = os.namaDesktop || "";
+  $("tampilEdisi").textContent = awalBesar(os.namaDesktop || "");
   $("subEdisi").textContent = os.ketDesktop || "";
   $("gantiEdisi").textContent = `${n} pilihan`;
 
   $("kotak32").style.display = j.cpu === "tahu" && j.gen === "1" ? "" : "none";
   $("infoCpu").textContent = genDari(j).catat || "";
   $("infoGpu").textContent = keadaan.pesanGpu || cekKombinasi(j);
+  $("infoRam").textContent = infoRam(j);
   $("kotakSikap").style.display = Object.keys(j.wajib).some(w => w !== "steam") ? "" : "none";
 }

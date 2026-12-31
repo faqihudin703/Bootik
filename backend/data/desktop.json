@@ -148,5 +148,16 @@
    "ringan"
   ], "bar": "bawah",
   "k": "Super ringan dengan tampilan era Windows lama."
+ },
+ "tanpa": {
+  "t": "tanpa desktop",
+  "server": true,
+  "nyaman": 2,
+  "berat": 0,
+  "level": 2,
+  "bar": "terminal",
+  "layar": { "bg": "#1c1c1c", "a": "#282828", "b": "#131313" },
+  "k": "Cuma terminal, buat server. RAM-nya utuh buat layanan yang kamu jalankan.",
+  "catat": "Semuanya lewat terminal. Jangan dipasang di komputer yang mau dipakai harian."
  }
 }

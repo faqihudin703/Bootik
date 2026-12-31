@@ -1,9 +1,12 @@
 /* Pertanyaan di form, langkah slider, dan contoh spek. */
 
-/* Langkah slider disk dalam GB */
+import { APLIKASI, KEBIASAAN } from "./gudang.js";
+
+/* Langkah slider RAM dan disk dalam GB */
+export const LANGKAH_RAM = [0.5, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96, 128, 192, 256];
 export const LANGKAH_DISK = [16, 24, 32, 48, 64, 96, 128, 256, 512, 1000, 2000, 4000];
 /* Kapasitas asli jarang pas, misalnya SSD 512 GB terbaca 477. Ambil langkah terdekat. */
-export const langkahTerdekat = gb => LANGKAH_DISK.reduce((a, b) => Math.abs(Math.log(b / gb)) < Math.abs(Math.log(a / gb)) ? b : a);
+export const langkahTerdekat = (gb, langkah = LANGKAH_DISK) => langkah.reduce((a, b) => Math.abs(Math.log(b / gb)) < Math.abs(Math.log(a / gb)) ? b : a);
 
 /* Arti angka 0 sampai 3 di slider */
 export const KATA = {
@@ -12,23 +15,17 @@ export const KATA = {
   game: ["Nggak perlu", "Kalau bisa", "Penting", "Wajib"]
 };
 
-/* Pertanyaan dan pilihannya. tipe "satu" = pilih satu, "geser" = slider 0–3 */
+/* Pertanyaan dan pilihannya. tipe "satu" = pilih satu,
+   "daftar" = slider 0–3, dan yang tampil cuma yang ditambahkan lewat laci */
 export const PILIHAN = {
-  ram: { tipe: "satu", opsi: [
-    { v: 1, t: "1 GB" }, { v: 2, t: "2 GB" }, { v: 4, t: "4 GB" },
-    { v: 6, t: "6 GB" }, { v: 8, t: "8 GB" }, { v: 12, t: "12 GB" }, { v: 16, t: "16 GB" }, { v: 32, t: "32 GB+" } ] },
+  tipeRam: { tipe: "satu", opsi: [
+    { v: "1", t: "DDR" }, { v: "2", t: "DDR2" }, { v: "3", t: "DDR3" }, { v: "4", t: "DDR4" },
+    { v: "5", t: "DDR5" }, { v: "lp", t: "LPDDR" }, { v: "tahu", t: "Nggak tahu" } ] },
   tipeDisk: { tipe: "satu", opsi: [
     { v: "hdd", t: "HDD", k: "Piringan, agak bersuara" },
     { v: "ssd", t: "SSD", k: "Termasuk NVMe" } ] },
-  guna: { tipe: "geser", opsi: [
-    { v: "web", t: "Browsing dan streaming" }, { v: "kantor", t: "Tugas dan kerja kantoran" },
-    { v: "koding", t: "Ngoding" }, { v: "game", t: "Main game" },
-    { v: "desain", t: "Desain dan edit video" }, { v: "server", t: "Server rumahan" },
-    { v: "keluarga", t: "Dipakai orang tua atau anak" } ] },
-  wajib: { tipe: "geser", opsi: [
-    { v: "office", t: "Microsoft Office" }, { v: "steam", t: "Steam dan game lain di dalamnya" }, { v: "adobe", t: "Photoshop atau Illustrator" },
-    { v: "video", t: "Premiere atau After Effects" }, { v: "cad", t: "AutoCAD atau SolidWorks" },
-    { v: "khusus", t: "Aplikasi khusus Windows lain" } ] },
+  guna: { tipe: "daftar", get opsi() { return KEBIASAAN.filter(k => k.tampil !== false).map(k => ({ v: k.id, t: k.nama })); } },
+  wajib: { tipe: "daftar", get opsi() { return Object.values(APLIKASI).map(a => ({ v: a.id, t: a.pilihan || a.nama })); } },   // dari database
   sikap: { tipe: "satu", opsi: [
     { v: "ganti", t: "Pengganti boleh", k: "Asal filenya kebuka dan kerjaan beres" },
     { v: "wine", t: "Mau coba Wine", k: "Aplikasi aslinya, biasanya versi lama" },
@@ -47,9 +44,8 @@ export const CONTOH = {
   gaming: { ram: 16, cpu: "ryzen", gen: "7000", gpu: "radeong", gpu2: "rx7000", tipeDisk: "ssd", disk: 1000, namaCpu: "Ryzen 5 7600", guna: { game: 3, web: 1 }, wajib: { steam: 3 }, game: { zzz: 2, eldenring: 2 }, level: 1 },
   jadul:  { ram: 1, cpu: "atom", gen: "32", gpu: "gma", gpu2: "", tipeDisk: "hdd", disk: 64, guna: { web: 2 }, wajib: {}, game: {}, level: 2 }
 };
-for (const k in CONTOH) CONTOH[k] = { sikap: "ganti", gaya: "bebas", saklar32: false, namaCpu: "", namaGpu: "", namaGpu2: "", ...CONTOH[k] };
+for (const k in CONTOH) CONTOH[k] = { tipeRam: "tahu", sikap: "ganti", gaya: "bebas", saklar32: false, namaCpu: "", namaGpu: "", namaGpu2: "", ...CONTOH[k] };
 
-export const namaOpsi = (grup, v) => PILIHAN[grup].opsi.find(o => o.v === v).t;
 /* Versi pendeknya, untuk dipakai di tengah kalimat */
 export function teksOpsi(grup, v) {
   const o = PILIHAN[grup].opsi.find(x => x.v === v);

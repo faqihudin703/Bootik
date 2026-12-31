@@ -15,10 +15,19 @@ Semua faktor tampil di "lihat hitungannya". Nilai pemakaian, batas RAM yang lega
 `logika/tenaga.js` mengubah nama prosesor dan kartu grafis jadi angka perkiraan (GTX 1060 6 GB = 100, i5-8400 = 100), lalu `logika/game.js` membandingkannya dengan syarat resmi game:
 
 - **Di bawah syarat minimum:** RAM, kartu grafis, atau prosesornya jelas kurang, atau gamenya wajib SSD tapi disknya HDD.
+- **Di bawah minimum, mungkin masih jalan di 720p:** yang kurang cuma kartu grafis, dan kekuatannya masih separuh lebih dari yang diminta. Gambar 720p pikselnya kurang dari separuh 1080p.
 - **Jalan, setelan rendah sampai sedang:** lolos minimum, belum sampai yang disarankan.
 - **Harusnya lancar:** memenuhi yang disarankan. Ini bukan jaminan FPS.
 
-Angka kekuatannya perkiraan pembuat, bukan hasil ukur. Beberapa game yang syaratnya terlalu umum (misalnya Counter-Strike 2 yang cuma menulis "DirectX 11") memakai perkiraan di kolom `kira`.
+- **Tergantung tipe grafisnya:** yang dipilih baru serinya, dan cuma sebagian tipe di seri itu yang cukup kuat.
+
+Grafis bawaan dicocokkan dengan skor 3DMark Fire Strike Graphics dari technical.city dan Notebookcheck. Nama yang sama bisa berarti chip yang beda jauh (Vega 8 di Ryzen 3000 dan 5000, atau "Intel Graphics" di laptop dan desktop), jadi prosesornya ikut dilihat.
+
+Selain itu, angka kekuatannya perkiraan pembuat, bukan hasil ukur. Beberapa game yang syaratnya terlalu umum (misalnya Counter-Strike 2 yang cuma menulis "DirectX 11") memakai perkiraan di kolom `kira`.
+
+VRAM grafis bawaan (dan pinjaman RAM-nya, GTT di Linux) dibaca lewat kotak tempel. Ukurannya nggak menaikkan nilai, karena nggak menambah kekuatan chip-nya. Browser nggak bisa membacanya. Lihat `logika/memori-grafis.js`.
+
+Tipe RAM (DDR sampai DDR5, atau LPDDR) dicocokkan dengan prosesornya, dan menentukan saran upgrade: LPDDR nggak bisa ditambah, dan tiap tipe punya batas kapasitas. Di mesin yang bisa DDR4 atau DDR5, kekuatan grafis bawaan dikurangi 15% kalau RAM-nya DDR4, karena memorinya dipakai bersama. Angka 15% itu perkiraan. Lihat `logika/memori-ram.js`.
 
 Situs MX Linux dan Lubuntu menolak dibaca program, jadi cek manual. Kubuntu dan Ubuntu Cinnamon nggak mencantumkan angka yang jelas, jadi yang dipakai perkiraan dan ditulis begitu di halaman.
 
@@ -59,8 +68,8 @@ Frontend memakai ES module bawaan browser, tanpa alat build. Kodenya dibagi per 
 | Lapis di `web/js/` | Tugas | Isinya |
 | --- | --- | --- |
 | `util.js` | Fungsi kecil | Tulis angka, tanggal, dan mengamankan teks untuk HTML |
-| `data/` | Isi dan daftar pilihan, tanpa aturan | `gudang` (semua data dari database, termasuk `prosesor` dan `grafis`), `statis` (salinannya), `pertanyaan`, `aplikasi`, `jalur-game`, `kandidat`, `kekuatan`, `perintah` |
-| `logika/` | Hitungan murni, nggak menyentuh halaman | `skor` dan `faktor` (rumus), `edisi` (distro + desktop), `aplikasi`, `game`, `perangkat`, `igpu`, `tenaga`, `baca-nama`, `pola`, `baca-spek`, `kandidat`, `os-kini`, `bentuk` (laptop atau PC) |
+| `data/` | Isi dan daftar pilihan, tanpa aturan | `gudang` (semua data dari database, termasuk `prosesor`, `grafis`, `aplikasi`, dan skor kekuatan), `statis` (salinannya), `pertanyaan`, `aplikasi`, `jalur-game`, `kandidat`, `perintah` |
+| `logika/` | Hitungan murni, nggak menyentuh halaman | `skor` dan `faktor` (rumus), `edisi` (distro + desktop), `aplikasi`, `game`, `perangkat`, `igpu`, `tenaga`, `memori-grafis`, `memori-ram`, `baca-nama`, `pola`, `baca-spek`, `kandidat`, `os-kini`, `bentuk` (laptop atau PC), `warna` |
 | `keadaan.js` | Jawaban pengguna dan kabar kalau berubah | |
 | `layanan/` | Hubungan ke luar | `server` (backend), `simpanan` (localStorage), `browser` (petunjuk spek) |
 | `tampilan/` | Menggambar halaman dan menangkap klik | Satu berkas per bagian halaman, digabung di `semua` |
@@ -68,7 +77,7 @@ Frontend memakai ES module bawaan browser, tanpa alat build. Kodenya dibagi per 
 
 Alurnya satu arah: klik mengubah `keadaan`, lalu `kabari()` membuat semua bagian digambar ulang dari hasil `hitung()`. Contoh menambah faktor skor baru: tulis satu fungsi di `logika/faktor.js`, lalu panggil di `logika/skor.js`.
 
-Gaya dibagi juga di `web/css/`: `dasar` (palet), `hero`, `form`, `laci`, `hasil`, dan `layar-kecil` yang harus paling akhir.
+Gaya dibagi juga di `web/css/`: `dasar` (palet), `hero`, `form`, `laci`, `hasil`, `efek` (kaca, wallpaper, dan gerakan kecil), dan `layar-kecil` yang harus paling akhir. Latar bagian hasil memakai warna wallpaper OS yang menang, dan `logika/warna.js` menggelapkannya sampai teks putih tetap terbaca.
 
 Menjalankan tes frontend (Node 22 ke atas, tanpa memasang apa pun): `npm run tes`
 
@@ -77,10 +86,11 @@ Menjalankan tes frontend (Node 22 ke atas, tanpa memasang apa pun): `npm run tes
 | `backend/src/main.rs` | Server dan perintah |
 | `backend/src/db.rs` | SQLite: tabel, isi awal, simpan hasil |
 | `backend/src/cek.rs` | Pembanding data dengan situs resmi, Steam, dan endoflife.date |
+| `backend/src/aplikasi.rs` | Memeriksa usulan skor, aplikasi, dan jalurnya |
 | `backend/src/aturan.rs` | Aturan kerja AI |
 | `backend/src/usulan.rs` | Memeriksa dan menerima usulan data |
 | `backend/src/mcp.rs` | Server MCP untuk aplikasi AI |
-| `backend/data/*.json` | Isi awal database. Kalau diubah, naikkan `VERSI_DATA` di `db.rs` (`VERSI_PERANGKAT` untuk prosesor dan grafis), lalu `ekspor` lagi. |
+| `backend/data/*.json` | Isi awal database. Kalau diubah, naikkan `VERSI_DATA` di `db.rs` (`VERSI_PERANGKAT` untuk prosesor dan grafis, `VERSI_SKOR` untuk skor dan aplikasi), lalu `ekspor` lagi. |
 
 `hermes/` berisi perintah chat untuk Hermes Agent, dijelaskan di [ai.md](ai.md).
 
@@ -88,7 +98,7 @@ Menjalankan tes frontend (Node 22 ke atas, tanpa memasang apa pun): `npm run tes
 
 | Alamat | Guna |
 | --- | --- |
-| `GET /api/data` | Data OS, desktop, game, dan sumbernya |
+| `GET /api/data` | Data OS, desktop, game, aplikasi, perangkat, skor, dan sumbernya |
 | `POST /api/hasil` | Simpan jawaban, balasannya kode 8 huruf |
 | `GET /api/hasil/{kode}` | Buka jawaban yang disimpan |
 | `GET /api/sehat` | Cek server hidup |

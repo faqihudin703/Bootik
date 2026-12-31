@@ -1,12 +1,13 @@
 /* Kotak "Isi otomatis dengan tempel spek". */
 import { GRAFIS } from "../data/grafis.js";
-import { namaOpsi } from "../data/pertanyaan.js";
+import { teksOpsi } from "../data/pertanyaan.js";
 import { genDari } from "../data/prosesor.js";
 import { kabari, keadaan } from "../keadaan.js";
 import { bacaSpek } from "../logika/baca-spek.js";
+import { catatMemori, memoriGrafis, tulisMemori } from "../logika/memori-grafis.js";
 import { catatOS } from "../logika/os-kini.js";
 import { selaraskan } from "../logika/perangkat.js";
-import { tulisDisk } from "../util.js";
+import { tulisDisk, tulisRam } from "../util.js";
 import { tampilKandidat } from "./deteksi.js";
 import { $ } from "./dom.js";
 
@@ -23,7 +24,10 @@ function isiDariTeks() {
     if (h.gpu2) dapat.push(j.namaGpu2 || GRAFIS[h.gpu2].s);
   }
   if (!h.gpu2 && (!h.gpu || h.gpu === "tanpa")) kurang.push("kartu grafis");
-  if (h.ram) { j.ram = h.ram; dapat.push(`RAM ${namaOpsi("ram", h.ram)}`); } else kurang.push("RAM");
+  j.memori = h.memori ? catatMemori(j, h.memori) : null;
+  if (memoriGrafis(j)) dapat.push(tulisMemori(j.memori));
+  j.tipeRam = h.tipeRam || (h.ram ? "tahu" : j.tipeRam);
+  if (h.ram) { j.ram = h.ram; dapat.push(`RAM ${tulisRam(h.ram)}${h.tipeRam ? ` ${teksOpsi("tipeRam", h.tipeRam)}` : ""}`); } else kurang.push("RAM");
   if (h.disk) j.disk = h.disk;
   if (h.tipeDisk) j.tipeDisk = h.tipeDisk;
   if (h.disk) dapat.push(`${h.tipeDisk ? h.tipeDisk.toUpperCase() : "disk"} ${tulisDisk(h.disk)}`);

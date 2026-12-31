@@ -3,13 +3,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { cariDataGame, pasangData } from "../web/js/data/gudang.js";
 import statis from "../web/js/data/statis.js";
-import { CONTOH } from "../web/js/data/pertanyaan.js";
+import { APLIKASI, ringkasAplikasi } from "../web/js/data/aplikasi.js";
+import { CONTOH, PILIHAN } from "../web/js/data/pertanyaan.js";
 import { bacaCpu, bacaGpu } from "../web/js/logika/baca-nama.js";
 import { bacaSpek } from "../web/js/logika/baca-spek.js";
 import { nilaiGame } from "../web/js/logika/game.js";
 import { diDesktop } from "../web/js/logika/bentuk.js";
 import { grafisBawaan } from "../web/js/logika/igpu.js";
 import { kandidatCpu } from "../web/js/logika/kandidat.js";
+import { infoRam, ramBisaJadi } from "../web/js/logika/memori-ram.js";
+import { memoriGrafis, tulisMemori, vramSyarat } from "../web/js/logika/memori-grafis.js";
+import { tenagaMesin } from "../web/js/logika/tenaga.js";
+import { kontrasPutih, wallpaper } from "../web/js/logika/warna.js";
 import { hitung } from "../web/js/logika/skor.js";
 
 const bawaan = nama => { const c = bacaCpu(nama); return grafisBawaan(c.cpu, c.gen, nama); };
@@ -84,4 +89,114 @@ test("syarat SSD dan kartu grafis jadul ikut dinilai", () => {
   assert.equal(nilai("NVIDIA GeForce 8800 GTS / AMD Radeon HD 3850 or better", 3), 0);
   assert.equal(nilai("NVIDIA GeForce GTX 660 (2 GB) | AMD Radeon HD 7870 (2 GB)", 20), 0);
   assert.match(cariDataGame("minecraft").catatSyarat, /RAM 12 GB/);
+});
+
+test("VRAM grafis bawaan dibaca, tapi yang dinilai kekuatan chipnya", () => {
+  const h = bacaSpek("model name\t: AMD Ryzen 5 PRO 4650U with Radeon Graphics\nMemTotal:       14000000 kB\n/sys/class/drm/card1/device/mem_info_vram_total:2147483648\n/sys/class/drm/card1/device/mem_info_gtt_total:7167000576");
+  assert.equal(tulisMemori(h.memori), "VRAM 2 GB, bisa pinjam 6,7 GB dari RAM");
+  assert.equal(h.namaGpu, "AMD Radeon Vega 6");
+  const j = { ...h, gpu2: "", tipeDisk: "ssd", memori: { ...h.memori, gpu: h.gpu, cpu: h.namaCpu }, tenagaMesin: { cpu: 80, gpu: 17 } };
+  const batman = { ram: 6, cpu: "Intel Core i5-750", gpu: "NVIDIA GeForce GTX 660 (2 GB Memory Minimum) | AMD Radeon HD 7870 (2 GB Memory Minimum)" };
+  assert.equal(vramSyarat(batman.gpu), 2);
+  const n = nilaiGame(batman, j);
+  assert.deepEqual([n.nilai, n.coba, /VRAM-nya cukup/.test(n.vram)], [0, true, true]);
+  assert.equal(nilaiGame({ ...batman, gpu: "NVIDIA GTX 1060 6GB" }, j).coba, false);   // selisihnya terlalu jauh
+  assert.equal(memoriGrafis({ ...j, namaCpu: "Intel Core i5-8250U" }), null);          // ganti prosesor, catatannya nggak dipakai
+  assert.equal(bacaSpek("CPU: AMD Ryzen 5 PRO 4650U\nMemory: 5.12 GiB / 13.52 GiB (38%)").ram, 16);
+  assert.equal(tulisMemori(bacaSpek("Dedicated GPU memory 0.4/0.5 GB\nShared GPU memory 0.3/6.9 GB").memori), "VRAM 512 MB, bisa pinjam 6,9 GB dari RAM");
+  assert.equal(bacaSpek("Ryzen 5 4650U, RAM 16 GB, SSD 512 GB").memori, null);
+});
+
+test("grafis bawaan dinilai dari chipnya, bukan cuma namanya", () => {
+  const kuat = nama => { const c = bacaCpu(nama), b = grafisBawaan(c.cpu, c.gen, nama); return tenagaMesin({ cpu: c.cpu, gen: c.gen, namaCpu: nama, gpu: b.gpu, namaGpu: b.nama, gpu2: "" }).gpu; };
+  assert.ok(kuat("AMD Ryzen 7 5700G") > kuat("AMD Ryzen 5 3500U"));                 // sama-sama Vega 8
+  assert.ok(kuat("Intel Core Ultra 9 285K") > kuat("Intel Core i9-14900K") * 1.8);
+  assert.ok(kuat("AMD Ryzen 9 7950X") < kuat("AMD Ryzen 5 PRO 4650U"));             // desktop cuma dua unit
+  assert.ok(kuat("Intel Core i7-10750H") < kuat("Intel Core i7-11800H"));           // sama-sama "UHD Graphics"
+  assert.ok(kuat("AMD Ryzen AI Max+ 395") > kuat("AMD Ryzen AI 9 HX 370") * 2);
+  // Cuma tahu serinya: jangan langsung dibilang nggak kuat
+  const seri = { cpu: "ryzen", gen: "8000", namaCpu: "", gpu: "m700", namaGpu: "", gpu2: "", ram: 16, tipeDisk: "ssd" };
+  const n = nilaiGame({ ram: 8, gpu: "NVIDIA GTX 1050 Ti" }, { ...seri, tenagaMesin: tenagaMesin(seri) });
+  assert.deepEqual([n.nilai, n.tergantung, n.coba], [0, true, false]);
+});
+
+test("skor dan aplikasi mengikuti data dari server", () => {
+  const cpu = { cpu: "ryzen", gen: "5000", namaCpu: "AMD Ryzen 5 5600X", gpu: "tanpa", namaGpu: "", gpu2: "" };
+  assert.ok(tenagaMesin(cpu).cpu > 100);
+  const nilai = () => tenagaMesin({ ...cpu, gpu2: "rtx40", namaGpu2: "NVIDIA GeForce RTX 4060" }).gpu, awal = nilai();
+  try {
+    pasangData({ ...statis, skor: { ...statis.skor, nvidia: { ...statis.skor.nvidia, 4060: awal + 7 } }, aplikasi: [...statis.aplikasi, { ...statis.aplikasi[0], id: "musik", pilihan: "FL Studio" }] });
+    assert.equal(nilai(), awal + 7);
+    assert.equal(PILIHAN.wajib.opsi.at(-1).t, "FL Studio");
+    assert.equal(ringkasAplikasi(APLIKASI.office), "Pengganti: LibreOffice, ONLYOFFICE");
+    assert.equal(ringkasAplikasi(APLIKASI.steam), "Ada versi Linux");
+    pasangData({ ...statis, skor: undefined, aplikasi: undefined });   // backend versi lama
+    assert.equal(nilai(), awal);
+  } finally { pasangData(statis); }
+});
+
+test("teks putih terbaca di wallpaper semua OS", () => {
+  const layar = [...statis.os.map(o => o.layar), ...Object.values(statis.edisi).flatMap(e => Object.values(e).map(x => x.layar)), ...Object.values(statis.desktop).map(d => d.layar)].filter(Boolean);
+  assert.ok(layar.length >= statis.os.length);
+  for (const L of layar) for (const warna of wallpaper({ bg: "#ffffff", ...L })) {
+    const kaca = warna.map(x => x * 0.87 + 255 * 0.13);   // lapisan kaca di css/efek.css
+    assert.ok(kontrasPutih(kaca) >= 4.5, `${JSON.stringify(L)} ${kontrasPutih(kaca)}`);
+  }
+});
+
+test("kapasitas dan tipe RAM dari kotak tempel", () => {
+  const ram = teks => { const h = bacaSpek(teks); return [h.ram, h.tipeRam]; };
+  assert.deepEqual(ram("Ryzen 5 4650U, RAM DDR4 16GB, SSD 512 GB"), [16, "4"]);
+  assert.deepEqual(ram("i7-14700K, 2x48GB DDR5-6000"), [96, "5"]);
+  assert.deepEqual(ram("RAM 256 GB"), [256, undefined]);
+  assert.deepEqual(ram("i3-8100, GT 1030 DDR4, RAM 8 GB DDR3"), [8, "3"]);
+  assert.deepEqual(ram("i3-8100, GT 1030 DDR4, RAM 8 GB"), [8, undefined]);
+  assert.deepEqual(ram("Ryzen 7 6800U, 16 GB LPDDR5X"), [16, "lp"]);
+  assert.deepEqual(ram("RAM: 127.7 GB\nRAMTYPE: 34 0"), [128, "5"]);
+  assert.deepEqual(ram("RAM: 7.9 GB\nRAMTYPE:  24"), [8, "3"]);
+  assert.deepEqual(ram("RAM: 7.9 GB\nRAMTYPE:  "), [8, undefined]);
+  assert.deepEqual(ram("MemTotal:       24000000 kB\nMEMORY_DEVICE_0_TYPE=Unknown\nMEMORY_DEVICE_1_TYPE=DDR4"), [24, "4"]);
+  assert.deepEqual(ram("MemTotal:       498000 kB\nMEMORY_DEVICE_0_TYPE=DDR"), [0.5, "1"]);
+});
+
+test("tipe RAM dicocokkan dengan prosesor", () => {
+  const j = { cpu: "ryzen", gen: "4000", namaCpu: "Ryzen 5 4650U", gpu: "vega", gpu2: "", ram: 16, tipeRam: "tahu" };
+  assert.match(infoRam(j), /RAM-mu DDR4/);
+  assert.match(infoRam({ ...j, tipeRam: "2" }), /biasanya pakai DDR4, bukan DDR2/);
+  assert.equal(infoRam({ ...j, tipeRam: "4" }), "");
+  assert.match(infoRam({ ...j, ram: 256 }), /paling banyak 128 GB/);
+  assert.match(infoRam({ ...j, gen: "7000", namaCpu: "Ryzen 5 7530U" }), /RAM-mu DDR4/);
+  assert.equal(ramBisaJadi({ ...j, tipeRam: "lp" }, 16), false);
+  const i5 = tipeRam => tenagaMesin({ cpu: "core", gen: "13", namaCpu: "i5-1335U", gpu: "irisxe", namaGpu: "", gpu2: "", tipeRam }).gpu;
+  assert.ok(i5("4") < i5("5"));
+  assert.equal(i5("tahu"), i5("5"));
+});
+
+test("desktop berat nggak disarankan di RAM kecil", () => {
+  for (const ram of [0.5, 1]) for (const contoh of Object.values(CONTOH)) {
+    const os = hitung({ ...contoh, ram }).lolos[0].os;
+    assert.ok(!os.desktop || os.berat <= 1, `${ram} GB, ${os.kunci}`);
+  }
+});
+
+test("edisi tanpa desktop cuma ditawarkan buat server", () => {
+  const isi = { ...CONTOH.kuliah, wajib: {}, game: {}, ram: 8 };
+  const debian = ubah => { const h = hitung({ ...isi, ...ubah }).lolos.find(x => x.os.id === "debian"); return { juara: h.os.desktop, ada: [...h.edisi, ...h.edisiGugur].map(e => e.os.desktop) }; };
+  assert.equal(debian({ guna: { server: 3 }, level: 2 }).juara, "tanpa");
+  assert.notEqual(debian({ guna: { server: 3 }, level: 1 }).juara, "tanpa");           // pemula
+  assert.notEqual(debian({ guna: { server: 3, web: 3 }, level: 2 }).juara, "tanpa");    // dipakai harian juga
+  assert.notEqual(debian({ guna: { server: 3 }, level: 2, wajib: { office: 3 } }).juara, "tanpa");
+  assert.ok(!debian({ guna: { web: 3 }, level: 2 }).ada.includes("tanpa"));
+});
+
+test("kebiasaan tambahan dinilai dari campurannya", () => {
+  const asal = structuredClone(statis);
+  pasangData({ ...asal, kebiasaan: [...asal.kebiasaan, { id: "vm", nama: "Mesin virtual", ket: "", grup: "Teknis", campuran: ["koding", "server"], geser: { arch: 2 } }] });
+  const isi = { ...CONTOH.kuliah, wajib: {}, game: {}, level: 2 }, os = (guna, id) => { const h = hitung({ ...isi, guna }); return [...h.lolos, ...h.gugur].find(x => x.os.id === id).os; };
+  const d = os({ vm: 3 }, "debian");
+  assert.equal(d.guna.vm, (d.guna.koding + d.guna.server) / 2);
+  const a = os({ vm: 3 }, "arch");
+  assert.equal(a.guna.vm, (a.guna.koding + a.guna.server) / 2 + 2);
+  assert.ok(hitung({ ...isi, guna: { vm: 3 } }).lolos.some(x => x.os.id === "ubuntuserver"));   // ada unsur server
+  pasangData(asal);
 });

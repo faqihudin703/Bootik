@@ -1,6 +1,7 @@
 /* Jalan keluar tiap aplikasi yang dibutuhkan. */
 import { CARA } from "../data/aplikasi.js";
 import { kabari, keadaan } from "../keadaan.js";
+import { teksAsli } from "../logika/aplikasi.js";
 import { lengkapi } from "../logika/perangkat.js";
 import { hitung } from "../logika/skor.js";
 import { namaPenuh } from "../util.js";
@@ -23,7 +24,7 @@ export function gambarAplikasi(juara) {
   $("isiAplikasi").innerHTML = juara.jalan.map(a => {
     const kepala = `<h3>${a.app.nama}</h3>`;
     if (a.asli) return `<article>${kepala}<div class="jalur"><div class="rute ${a.berat ? "" : "pilih"}"><span class="cap">${a.berat ? "Berat" : "Jalan langsung"}</span>
-      <div><p>${a.ringkas} ${a.berat ? a.app.asli.saran || "" : typeof a.app.asli.teks === "function" ? a.app.asli.teks(lengkapi(j)) : a.app.asli.teks}</p></div></div></div></article>`;
+      <div><p>${a.ringkas} ${a.berat ? a.app.asli.saran || "" : teksAsli(a.app, lengkapi(j))}</p></div></div></div></article>`;
     const buka = a.daftar.filter(p => !p.alasan).sort((x, y) => (y === a.dipakai) - (x === a.dipakai));
     const tutup = a.daftar.filter(p => p.alasan);
     return `<article>${kepala}<div class="jalur">` + buka.map(p => `

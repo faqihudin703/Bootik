@@ -22,7 +22,8 @@
    "game": 10,
    "desain": 10,
    "server": 1,
-   "keluarga": 7
+   "keluarga": 7,
+   "keamanan": 5
   },
   "sip": "Semua aplikasi Windows jalan apa adanya, termasuk Adobe, AutoCAD, dan game dengan anti-cheat ketat.",
   "catat": "Perlu lisensi resmi. Cek dulu TPM 2.0 dan prosesormu lewat aplikasi PC Health Check.",
@@ -66,7 +67,8 @@
    "game": 8,
    "desain": 8,
    "server": 0,
-   "keluarga": 5
+   "keluarga": 5,
+   "keamanan": 4
   },
   "sip": "Jalan keluar kalau kamu butuh aplikasi Windows tapi mesinnya nggak lolos syarat Windows 11.",
   "catat": "Dukungan biasa sudah habis. Update keamanan lewat program ESU cuma sampai 12 Oktober 2027, dan harus didaftarkan dulu.",
@@ -102,7 +104,8 @@
    "game": 6,
    "desain": 5,
    "server": 4,
-   "keluarga": 10
+   "keluarga": 10,
+   "keamanan": 6
   },
   "sip": "Dibuat buat orang yang pindah dari Windows, jadi hampir nggak perlu belajar ulang.",
   "catat": "Basisnya Ubuntu LTS, jadi versi aplikasi dan kernel-nya cenderung nggak yang paling baru.",
@@ -144,7 +147,8 @@
    "game": 6,
    "desain": 5,
    "server": 2,
-   "keluarga": 9.5
+   "keluarga": 9.5,
+   "keamanan": 5
   },
   "sip": "Tampilannya paling rapi buat yang pindah dari Windows, dan susunan desktop-nya bisa dipilih.",
   "catat": "Edisi Pro berbayar, tapi Core yang gratis sudah cukup buat harian.",
@@ -180,7 +184,8 @@
    "game": 6,
    "desain": 6,
    "server": 7,
-   "keluarga": 7
+   "keluarga": 7,
+   "keamanan": 7
   },
   "sip": "Tutorial dan dokumentasi developer paling sering ditulis untuk Ubuntu, jadi gampang cari jawaban.",
   "catat": "Susunan desktop-nya beda dari Windows, butuh beberapa hari buat terbiasa.",
@@ -223,7 +228,8 @@
    "game": 7,
    "desain": 6,
    "server": 6,
-   "keluarga": 4
+   "keluarga": 4,
+   "keamanan": 7.5
   },
   "sip": "Versi alat dan kernel-nya baru, tapi tetap rapi. Pas buat ngoding.",
   "catat": "Tiap versi cuma didukung sekitar 13 bulan, jadi siap upgrade rutin.",
@@ -267,7 +273,8 @@
    "game": 4,
    "desain": 4,
    "server": 5,
-   "keluarga": 5
+   "keluarga": 5,
+   "keamanan": 6.5
   },
   "sip": "Stabil, dengan alat bawaan yang lengkap buat ngurus sistem.",
   "catat": "Sejak versi 25 nggak ada lagi edisi 32-bit.",
@@ -311,7 +318,8 @@
    "game": 1,
    "desain": 1,
    "server": 5,
-   "keluarga": 3
+   "keluarga": 3,
+   "keamanan": 5
   },
   "sip": "Salah satu dari sedikit distro yang masih mau jalan di mesin 32-bit dan RAM di bawah 2 GB.",
   "catat": "Tampilannya jadul dan perlu dipelajari. Buka YouTube atau banyak tab tetap berat di mesin setua ini.",
@@ -354,7 +362,8 @@
    "game": 4,
    "desain": 4,
    "server": 9.5,
-   "keluarga": 3
+   "keluarga": 3,
+   "keamanan": 7
   },
   "sip": "Jarang berubah dan jarang rewel, cocok buat mesin yang harus nyala terus.",
   "catat": "Versi aplikasinya cenderung lama karena mengutamakan stabil.",
@@ -397,7 +406,8 @@
    "game": 0,
    "desain": 0,
    "server": 10,
-   "keluarga": 0
+   "keluarga": 0,
+   "keamanan": 6
   },
   "sip": "Tanpa tampilan desktop, jadi RAM-nya utuh buat layanan yang kamu jalankan.",
   "catat": "Semuanya lewat terminal. Jangan dipasang di komputer yang mau dipakai harian.",
@@ -440,7 +450,8 @@
    "game": 10,
    "desain": 5,
    "server": 0,
-   "keluarga": 4
+   "keluarga": 4,
+   "keamanan": 3
   },
   "sip": "Steam dan driver sudah terpasang, tinggal login lalu main.",
   "catat": "Paling mulus di GPU AMD. NVIDIA jalan, tapi ada beberapa kekurangan.",
@@ -478,7 +489,8 @@
    "game": 9.5,
    "desain": 6,
    "server": 3,
-   "keluarga": 1
+   "keluarga": 1,
+   "keamanan": 7
   },
   "sip": "Basis Arch yang sudah disetel buat performa, dengan installer yang lebih ramah.",
   "catat": "Update-nya datang terus. Sesekali ada yang perlu dibenerin sendiri.",
@@ -515,7 +527,8 @@
    "game": 8,
    "desain": 6,
    "server": 5,
-   "keluarga": 0
+   "keluarga": 0,
+   "keamanan": 7.5
   },
   "sip": "Kamu rakit sendiri dari nol, jadi isinya cuma yang kamu mau.",
   "catat": "Pemasangannya manual dan perawatannya tanggung jawabmu.",
@@ -553,7 +566,8 @@
    "game": 0,
    "desain": 1,
    "server": 0,
-   "keluarga": 8.5
+   "keluarga": 8.5,
+   "keamanan": 1
   },
   "sip": "Isinya praktis cuma Chrome. Nyala cepat dan hampir nggak ada yang bisa rusak.",
   "catat": "Nggak bisa aplikasi Android dan nggak bisa dual boot, jadi isi disk bakal dihapus semua.",

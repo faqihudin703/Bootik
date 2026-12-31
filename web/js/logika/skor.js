@@ -35,7 +35,9 @@ function nilaiOS(os, j, abaikanWajib) {
 
 /* Nilai semua edisi satu distro. Yang terbaik mewakili distronya. */
 function nilaiDistro(os, j, abaikanWajib) {
-  const semua = rakitEdisi(os).map(e => nilaiOS(e, j, abaikanWajib));
+  // Edisi tanpa desktop nggak perlu disebut ke yang nggak butuh server, kecuali distronya memang cuma punya itu
+  const rakit = rakitEdisi(os), buatDia = rakit.filter(e => j.sifat.includes("server") || !e.desktop || e.khusus !== "server");
+  const semua = (buatDia.length ? buatDia : rakit).map(e => nilaiOS(e, j, abaikanWajib));
   const lolos = semua.filter(h => !h.coret.length).sort((a, b) => b.mentah - a.mentah);   // mentah: sebelum dibatasi 100
   const wakil = lolos[0] || [...semua].sort((a, b) => a.coret.length - b.coret.length || a.os.berat - b.os.berat)[0];
   return { ...wakil, edisi: lolos, edisiGugur: semua.filter(h => h.coret.length) };

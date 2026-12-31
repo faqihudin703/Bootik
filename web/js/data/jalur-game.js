@@ -11,3 +11,5 @@ export const LEWAT = {
 };
 
 export const KATA_LANCAR = ["Di bawah syarat minimum", "Jalan, setelan rendah sampai sedang", "Harusnya lancar"];
+export const KATA_TERGANTUNG = "Tergantung tipe grafisnya";
+export const KATA_COBA = "Di bawah minimum, mungkin masih jalan di 720p setelan terendah";

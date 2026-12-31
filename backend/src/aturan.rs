@@ -22,6 +22,11 @@ const BAWAAN: &[&str] = &[
     "GAME BARU: kalau platforms.linux true, isi lewat dengan native. Kalau false, buka https://www.protondb.com/api/v1/reports/summaries/NOMOR.json. Tier platinum, gold, atau silver berarti proton, borked berarti blokir. Tier lain atau halamannya nggak ada, jangan diusulkan, laporkan saja.",
     "GAME BARU: untuk game online kompetitif, cek areweanticheatyet.com. Status Denied atau Broken berarti blokir walaupun ProtonDB bagus. Isi aac dan aacStatus sesuai situs itu.",
     "GAME BARU: jangan isi lewat dengan sober, fortnite, atau dwproton. Sumbernya https://store.steampowered.com/app/NOMOR/.",
+    "OS: lihat_data id os dulu dan ikuti caranya. Angka RAM dan disk dari dokumentasi resmi distronya. Jangan menaikkan nilai guna supaya distronya menang, dan jangan menambah edisi desktop yang nggak ada di halaman unduhnya.",
+    "KEBIASAAN: lihat_data id kebiasaan dulu. Kebiasaan baru dibentuk dari campuran kebiasaan dasar, jangan mengarang nilai per OS. Tambah atau ubah cuma kalau pemilik web yang minta.",
+    "SKOR: lihat_data id skor dulu dan ikuti cara menghitungnya. Untuk skor, technical.city dan notebookcheck.net boleh jadi sumber. Di alasan, tulis skor 3DMark aslinya dan hitungannya.",
+    "APLIKASI: untuk jalur pengganti, buka situs resmi aplikasinya dan pastikan masih ada versi Linux-nya. Untuk Wine, sumbernya appdb.winehq.org atau codeweavers.com.",
+    "Kalau pemilik web meminta mengubah kolom tertentu, isi CUMA kolom itu. Jangan menambah kolom lain, walaupun terlihat berbeda.",
     "Di akhir, tulis daftar singkat: game, hasil, kolom yang berubah, kolom yang nggak ketemu, dan alamat yang dibuka.",
 ];
 

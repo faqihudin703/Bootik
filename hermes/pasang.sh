@@ -1,5 +1,5 @@
 #!/bin/sh
-# Memasang perintah chat /usulan, /terima, /tolak, dan /aturan untuk Hermes Agent.
+# Memasang perintah chat /usulan, /terima, /tolak, /hapus, dan /aturan untuk Hermes Agent.
 # Jalankan sebagai user yang menjalankan Hermes, bukan root: sh hermes/pasang.sh
 set -eu
 cd "$(dirname "$0")"

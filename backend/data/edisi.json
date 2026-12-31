@@ -95,6 +95,12 @@
   },
   "sway": {
    "situs": "https://fedoraproject.org/spins/"
+  },
+  "tanpa": {
+   "situs": "https://fedoraproject.org/server/download/",
+   "ketDesktop": "Edisi ini bernama Fedora Server. Cuma terminal, buat server.",
+   "min": { "ram": 1, "disk": 5, "era": 2, "bit32": false },
+   "tambahan": "itu batas teknisnya. Yang wajar RAM 4 GB dan disk 40 GB"
   }
  },
  "mx": {
@@ -125,7 +131,11 @@
   },
   "mate": {},
   "xfce": {},
-  "lxqt": {}
+  "lxqt": {},
+  "tanpa": {
+   "min": { "ram": 0.5, "disk": 4, "era": 1, "bit32": false },
+   "tambahan": "wajib 64-bit. RAM yang disarankan 1 GB"
+  }
  },
  "bazzite": {
   "kde": {
@@ -159,6 +169,10 @@
   "lxqt": {},
   "hyprland": {},
   "niri": {},
-  "sway": {}
+  "sway": {},
+  "tanpa": {
+   "min": { "ram": 0.5, "disk": 2, "era": 1, "bit32": false },
+   "tambahan": "tapi proses memasangnya butuh RAM lebih dari itu"
+  }
  }
 }

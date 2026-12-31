@@ -1,5 +1,5 @@
 /* Kartu tiap game: jalan atau nggak, lancar atau nggak, dan syaratnya. */
-import { KATA_LANCAR } from "../data/jalur-game.js";
+import { KATA_COBA, KATA_LANCAR, KATA_TERGANTUNG } from "../data/jalur-game.js";
 import { keadaan } from "../keadaan.js";
 import { tulisSyaratGame } from "../logika/game.js";
 import { hitung } from "../logika/skor.js";
@@ -19,7 +19,9 @@ function kartuGame(a) {
   const tautan = a.dipakai?.situs ? [a.dipakai.situs, `Buka situs ${a.dipakai.nama}`] : db ? [`https://www.protondb.com/app/${a.game.steam}`, "Lihat pengalaman orang di ProtonDB"] : null;
   return `<div class="rute ${a.gagal ? "mati" : ""}"><span class="cap">${a.gagal ? "Nggak jalan" : a.asli ? "Jalan langsung" : a.dipakai.singkat}</span>
     <strong>${a.app.nama}</strong>
-    ${a.gagal || a.nilai === null ? "" : `<p class="lancar l${a.nilai}">${a.kira ? "Kemungkinan berat" : KATA_LANCAR[a.nilai]}${a.kurang.length ? `: ${a.kurang.join(" dan ")}` : ""}</p>`}
+    ${a.gagal || a.nilai === null ? "" : `<p class="lancar l${a.coba || a.tergantung ? 1 : a.nilai}">${a.tergantung ? KATA_TERGANTUNG : a.kira ? "Kemungkinan berat" : a.coba ? KATA_COBA : KATA_LANCAR[a.nilai]}${a.kurang.length && !a.coba && !a.tergantung ? `: ${a.kurang.join(" dan ")}` : ""}</p>`}
+    ${a.tergantung && !a.gagal ? "<p>Yang kencang di seri itu kuat, yang pelan nggak. Cari tipe prosesormu di laci prosesor supaya pasti.</p>" : ""}
+    ${a.vram && !a.tergantung && !a.gagal ? `<p>${a.vram}</p>` : ""}
     ${a.game.catatSyarat && !a.gagal ? `<p>${a.game.catatSyarat}</p>` : ""}
     <p>${a.gagal ? a.alasan : a.teks}</p>
     ${tulisSyaratGame(a.game) ? `<details><summary>Syaratnya</summary><p><b>Minimum</b> ${tulisSyaratGame(a.game)}.</p>${a.game.saran && tulisSyaratGame(a.game.saran) ? `<p><b>Disarankan</b> ${tulisSyaratGame(a.game.saran)}.</p>` : ""}</details>` : ""}

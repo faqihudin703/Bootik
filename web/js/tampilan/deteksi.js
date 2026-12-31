@@ -1,6 +1,7 @@
 /* Tombol "Baca dari perangkat ini". Browser nggak pernah menyebut nama prosesor,
    jadi yang masih mungkin ditawarkan sebagai tombol (lihat logika/kandidat.js). */
 import { GRAFIS } from "../data/grafis.js";
+import { LANGKAH_RAM, langkahTerdekat } from "../data/pertanyaan.js";
 import { PROSESOR, genDari } from "../data/prosesor.js";
 import { kabari, keadaan } from "../keadaan.js";
 import { namaGpuBrowser, osBrowser, pastiLaptop } from "../layanan/browser.js";
@@ -8,7 +9,7 @@ import { bacaCpu, bacaGpu, rapikanNamaCpu, rapikanNamaGpu } from "../logika/baca
 import { kandidatCpu } from "../logika/kandidat.js";
 import { catatOS } from "../logika/os-kini.js";
 import { cekKombinasi, isiBawaan } from "../logika/perangkat.js";
-import { aman } from "../util.js";
+import { aman, tulisRam } from "../util.js";
 import { $ } from "./dom.js";
 import { pilihSistem } from "./sistem.js";
 
@@ -36,8 +37,8 @@ async function deteksi() {
 
   const ram = navigator.deviceMemory;            // cuma ada di Chrome, Edge, Opera, dan dibulatkan
   if (ram) {
-    j.ram = ram >= 32 ? 32 : ram >= 16 ? 16 : ram >= 8 ? 8 : ram >= 4 ? 4 : 2;
-    dapat.push(`RAM sekitar ${ram} GB`);
+    j.ram = langkahTerdekat(ram, LANGKAH_RAM);
+    dapat.push(ram === 8 || ram >= 32 ? `RAM ${ram} GB atau lebih` : `RAM sekitar ${tulisRam(ram)}`);   // batas atasnya 8 di Chrome lama, 32 di yang baru
   }
 
   const nama = namaGpuBrowser(), g = /or similar/i.test(nama) ? null : bacaGpu(nama);   // Firefox menyamarkan tipenya

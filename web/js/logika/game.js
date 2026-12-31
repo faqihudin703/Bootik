@@ -1,11 +1,15 @@
 /* Bisa nggaknya sebuah game jalan di satu OS, dan lancar atau nggaknya di mesin ini. */
 import { cariDataGame } from "../data/gudang.js";
 import { LEWAT } from "../data/jalur-game.js";
-import { aman, angka } from "../util.js";
+import { aman, angka, tulisRam } from "../util.js";
+import { memoriGrafis, tulisMemori, vramSyarat } from "./memori-grafis.js";
 import { tenagaSyaratCpu, tenagaSyaratGpu } from "./tenaga.js";
 
 /* Bandingkan mesin dengan syarat game. Hasilnya sama di OS mana pun.
-   nilai: 0 di bawah minimum, 1 jalan di setelan rendah, 2 lancar, null belum bisa ditebak */
+   nilai: 0 di bawah minimum, 1 jalan di setelan rendah, 2 lancar, null belum bisa ditebak
+   coba : di bawah minimum, tapi yang kurang cuma grafisnya dan masih separuh lebih. Gambar 720p
+          pikselnya kurang dari separuh 1080p, jadi biasanya masih bisa dibuka di setelan paling rendah.
+   tergantung: cuma tahu kelompok grafisnya, dan yang paling kuat di kelompok itu sebenarnya memenuhi. */
 export function nilaiGame(g, j) {
   const kurang = [], saran = g.saran || {}, t = j.tenagaMesin;
   // Sebagian game cuma menulis "DirectX 11" atau nggak menulis apa-apa. "kira" berisi perkiraan penulis: [minimum, disarankan]
@@ -13,12 +17,19 @@ export function nilaiGame(g, j) {
   const cpuMin = tenagaSyaratCpu(g.cpu), cpuSaran = Math.max(tenagaSyaratCpu(saran.cpu) || 0, cpuMin || 0);
   // Angkanya perkiraan, jadi baru dianggap kurang kalau selisihnya jelas
   const batasCpu = t.cpuTebak ? 0.5 : 0.72;
-  if (g.ram && j.ram < Math.floor(g.ram)) kurang.push(`RAM ${j.ram} GB, mintanya ${angka(g.ram)} GB`);
+  if (g.ram && j.ram < Math.floor(g.ram)) kurang.push(`RAM ${tulisRam(j.ram)}, mintanya ${angka(g.ram)} GB`);
   if (gpuMin && t.gpu && t.gpu < gpuMin * 0.88) kurang.push("kartu grafis");
   if (cpuMin && t.cpu && t.cpu < cpuMin * batasCpu) kurang.push("prosesor");
   if (g.ssd && j.tipeDisk === "hdd") kurang.push("SSD, sekarang masih HDD");
   // Kalau yang kurang cuma diukur dari perkiraan penulis, jangan mengaku itu syarat resmi
-  if (kurang.length) return { nilai: 0, kurang, kira: !tenagaSyaratGpu(g.gpu) && kurang.length === 1 && kurang[0] === "kartu grafis" };
+  if (kurang.length) {
+    const cumaGpu = kurang.length === 1 && kurang[0] === "kartu grafis", kira = cumaGpu && !tenagaSyaratGpu(g.gpu);
+    const m = memoriGrafis(j), butuh = vramSyarat(g.gpu);
+    const vram = m && butuh && kurang.includes("kartu grafis") && m.vram + m.pinjam >= butuh
+      ? `VRAM-nya cukup (${tulisMemori(m).replace("VRAM ", "")}). Yang kurang kekuatan chip grafisnya, dan itu nggak bertambah walau VRAM dinaikkan.` : "";
+    const tergantung = cumaGpu && t.gpuAtas >= gpuMin * 0.88;
+    return { nilai: 0, kurang, kira, tergantung, coba: cumaGpu && !kira && !tergantung && t.gpu >= gpuMin * 0.5, vram };
+  }
   if (!gpuMin || !t.gpu) return { nilai: null, kurang };
   const adaSaran = saran.gpu || g.kira;
   const lega = adaSaran

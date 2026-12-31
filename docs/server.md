@@ -72,9 +72,19 @@ Tambahkan HTTPS lewat certbot, atau pakai Cloudflare Tunnel yang diarahkan ke ng
 
 ```sh
 sudo systemctl stop pasang-os-apa
-sudo cp /var/lib/pasang-os-apa/data.db ~/data-cadangan.db
+sudo cp -r /var/lib/pasang-os-apa ~/cadangan-bootik
 sudo install -m755 backend/target/release/pasang-os-apa /usr/local/bin/pasang-os-apa
 sudo cp -r web/. /var/www/bootik/
+sudo systemctl start pasang-os-apa
+```
+
+Salin foldernya, bukan cuma `data.db`. SQLite menaruh perubahan terbaru di `data.db-wal`, jadi cadangan tanpa berkas itu bisa ketinggalan. Untuk mengembalikannya:
+
+```sh
+sudo systemctl stop pasang-os-apa
+sudo sh -c 'rm -f /var/lib/pasang-os-apa/data.db*'
+sudo sh -c "cp $HOME/cadangan-bootik/data.db* /var/lib/pasang-os-apa/"
+sudo chown -R pasangos: /var/lib/pasang-os-apa
 sudo systemctl start pasang-os-apa
 ```
 

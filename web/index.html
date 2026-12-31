@@ -15,6 +15,7 @@
 <link href="css/form.css" rel="stylesheet">
 <link href="css/laci.css" rel="stylesheet">
 <link href="css/hasil.css" rel="stylesheet">
+<link href="css/efek.css" rel="stylesheet">
 <link href="css/layar-kecil.css" rel="stylesheet">
 </head>
 <body>
@@ -135,7 +136,11 @@
         <p class="info" id="infoCpu" role="status"></p>
         <p class="info" id="infoGpu" role="status"></p>
         <div class="row gx-lg-5">
-          <fieldset class="col-lg-6"><legend>RAM</legend><div class="opsi empat" data-grup="ram"></div></fieldset>
+          <fieldset class="col-lg-6"><legend>RAM</legend>
+            <div class="opsi empat" data-grup="tipeRam"></div>
+            <div class="geser besar"><label for="ram">Kapasitas</label><output for="ram"></output><input type="range" id="ram" min="0" step="1"></div>
+            <p class="info" id="infoRam" role="status"></p>
+          </fieldset>
           <fieldset class="col-lg-6"><legend>Disk</legend>
             <div class="opsi dua" data-grup="tipeDisk"></div>
             <div class="geser besar"><label for="disk">Kapasitas</label><output for="disk" id="kataDisk"></output><input type="range" id="disk" min="0" step="1"></div>
@@ -143,12 +148,16 @@
         </div>
 
         <h2 class="mt-5">Kebiasaan pakaimu</h2>
-        <fieldset><legend>Seberapa sering dipakai buat ini?</legend><div class="deret" data-grup="guna"></div></fieldset>
-        <fieldset><legend>Seberapa butuh aplikasi ini?</legend>
-          <p class="petunjuk">Cuma yang “Wajib” yang bisa mencoret OS. Lewati kalau nggak ada.</p>
-          <div class="deret" data-grup="wajib"></div></fieldset>
+        <fieldset><legend>Dipakai buat apa saja?</legend>
+          <p class="petunjuk">Geser sesuai seringnya. Yang paling sering paling menentukan hasilnya.</p>
+          <div class="deret daftar" id="daftarKebiasaan"></div>
+          <button type="button" class="btn btn-outline-dark mt-2" id="tambahKebiasaan" aria-haspopup="dialog">Tambah kebiasaan</button></fieldset>
+        <fieldset><legend>Aplikasi yang kamu butuhkan</legend>
+          <p class="petunjuk">Yang nggak punya versi Linux dicarikan jalannya. Cuma yang “Wajib” yang bisa mencoret OS.</p>
+          <div class="deret daftar" id="daftarAplikasi"></div>
+          <button type="button" class="btn btn-outline-dark mt-2" id="tambahAplikasi" aria-haspopup="dialog">Tambah aplikasi</button></fieldset>
         <fieldset><legend>Game yang mau dimainkan</legend>
-          <div class="deret" id="daftarGame"></div>
+          <div class="deret daftar" id="daftarGame"></div>
           <button type="button" class="btn btn-outline-dark mt-2" id="tambahGame" aria-haspopup="dialog">Tambah game</button></fieldset>
         <fieldset id="kotakSikap"><legend>Kalau aplikasinya nggak ada versi Linux?</legend><div class="opsi tiga-lebar" data-grup="sikap"></div></fieldset>
         <fieldset><legend>Tampilan desktop yang kamu suka</legend><div class="opsi bebas" data-grup="gaya"></div></fieldset>
@@ -158,6 +167,9 @@
   </section>
 
   <section class="hasil" id="hasil">
+    <svg class="wallpaper" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 560Q330 330 720 520T1440 380V900H0Z"/><path d="M0 720Q440 520 940 690T1440 600V900H0Z"/>
+    </svg>
     <div class="container-xl">
       <p class="kompromi" id="kompromi" hidden>Nggak ada OS yang bisa memenuhi semua aplikasi wajibmu di mesin ini. Ini pilihan yang paling mendekati.</p>
       <div class="row g-4 g-lg-5">

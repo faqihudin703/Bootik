@@ -1,9 +1,10 @@
 /* Mengubah pilihan pengguna jadi sifat perangkat, dan menjaga prosesor serta grafisnya cocok. */
-import { cariDataGame } from "../data/gudang.js";
+import { KEBIASAAN, cariDataGame } from "../data/gudang.js";
 import { GRAFIS } from "../data/grafis.js";
 import { PROSESOR, genDari } from "../data/prosesor.js";
 import { aman } from "../util.js";
 import { grafisBawaan } from "./igpu.js";
+import { memoriGrafis } from "./memori-grafis.js";
 import { pemilikGrafis } from "./pola.js";
 import { tenagaMesin } from "./tenaga.js";
 
@@ -22,6 +23,7 @@ export function lengkapi(j) {
   return {
     ...j, bobot: j.guna, penting: j.wajib, pentingGame: j.game,
     guna: dipakai(j.guna), wajib: dipakai(j.wajib), game: dipakai(j.game).filter(cariDataGame),
+    sifat: [...new Set(dipakai(j.guna).flatMap(id => KEBIASAAN.find(k => k.id === id)?.campuran || [id]))],   // kebiasaan dasarnya
     era: c.era, tenaga: c.tenaga, avx2: c.avx2, sebutCpu: j.namaCpu ? aman(j.namaCpu) : c.s,
     bit32: !!c.bit32 || (j.cpu === "tahu" && c.era === 1 && !!j.saklar32),
     baru: !!(c.baru || dua.some(x => x.baru)), vulkan, kelas: semuaKelas.length ? Math.max(...semuaKelas) : null,
@@ -50,6 +52,8 @@ export function cekKombinasi(j) {
   if (j.cpu === "core" && g.core && n && !j.namaGpu && (n < g.core[0] || n > g.core[1]))
     return `${g.t} biasanya ada di Core gen ${g.core[0]} sampai ${g.core[1]}. Cek lagi salah satunya.`;
   if (j.gpu2 && g.merek) return "Di komputer dengan dua grafis, Linux biasanya memakai yang bawaan supaya irit baterai. Buat game, pilih opsi kartu grafis terpisah dari menu klik kanan aplikasinya.";
+  const m = memoriGrafis(j);
+  if (m && m.vram >= 1.9 && m.pinjam && j.ram <= 6) return `Grafisnya mengunci ${Math.round(m.vram)} GB RAM. Kalau di BIOS ada opsi UMA Frame Buffer, turunkan ke 512 MB supaya RAM yang bisa dipakai bertambah. Game tetap bisa meminjam dari RAM.`;
   return "";
 }
 

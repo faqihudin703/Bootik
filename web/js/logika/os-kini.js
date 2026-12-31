@@ -1,7 +1,10 @@
 /* Sistem operasi yang sedang dipakai pengguna. */
+import { OS_LIST } from "../data/gudang.js";
 
 export function bacaOS(teks) {
   const t = teks.toLowerCase(), nama = teks.replace(/microsoft /i, "").replace(/["<>]/g, "").trim().slice(0, 50);
+  const baru = OS_LIST.find(o => o.sebut && ` ${t} `.includes(` ${o.sebut.toLowerCase().replace(/ (gnu\/)?(linux|os)$/, "")} `));   // distro yang ditambahkan lewat usulan
+  if (baru) return { jenis: "linux", sama: [baru.id], nama };
   const daftar = [
     [/windows 11/, "win11", ["win11"]], [/windows 10/, "win10", ["win10"]], [/windows (7|8|xp|vista)/, "winlama", []], [/windows/, "windows", []],
     [/\bmint\b/, "linux", ["mint"]], [/zorin/, "linux", ["zorin"]], [/ubuntu/, "linux", ["ubuntu", "ubuntuserver"]],

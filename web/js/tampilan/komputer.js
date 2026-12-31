@@ -1,10 +1,11 @@
 /* Gambar komputer di atas: laptop atau PC sesuai prosesornya, layar yang memperlihatkan OS, dan stiker spek. */
 import { GRAFIS } from "../data/grafis.js";
-import { namaOpsi } from "../data/pertanyaan.js";
+import { teksOpsi } from "../data/pertanyaan.js";
 import { genDari } from "../data/prosesor.js";
 import { keadaan } from "../keadaan.js";
 import { diDesktop } from "../logika/bentuk.js";
-import { aman, namaPenuh, tulisDisk } from "../util.js";
+import { wallpaper } from "../logika/warna.js";
+import { aman, namaPenuh, tulisDisk, tulisRam } from "../util.js";
 import { $ } from "./dom.js";
 
 export function gambarTombol() {
@@ -36,7 +37,7 @@ export function gambarBentuk() {
   $("stiker").setAttribute("transform", pc ? "translate(403 -52) rotate(-2 130 510) scale(.95)" : "rotate(-3 130 510)");
 }
 
-let juaraLama = "";
+let juaraLama = "", layarLama = "";
 export function gambarLayar(os) {
   const L = os.layar, X = 60, Y = 20, W = 520, H = 312;
   const warna = L.gelap ? "#1d2b31" : "#fff", bar = L.gelap ? "#fff" : "#1d2b31";
@@ -56,23 +57,24 @@ export function gambarLayar(os) {
     if (L.bar === "ubin") isi += [[14, 14, 250, 284], [276, 14, 230, 136], [276, 162, 230, 136]].map(([x, y, w, h], i) => `<rect x="${X + x}" y="${Y + y}" width="${w}" height="${h}" rx="8" fill="${bar}" fill-opacity=".55" stroke="${i ? L.b : "#ddb27d"}" stroke-width="4"/>`).join("");
     if (L.bar === "atas") isi += `<rect x="${X}" y="${Y}" width="${W}" height="24" fill="${bar}"/>` + ikon(X + W / 2 - 58, Y + H - 34, 4, 32, 0);
   }
-  $("layar").innerHTML = `<clipPath id="k"><rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="8"/></clipPath>
-    <g clip-path="url(#k)"><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="${L.bg}"/>${isi}
+  const berganti = juaraLama && juaraLama !== os.kunci;
+  const baru = `<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="${L.bg}"/>${isi}
     <text x="${X + W / 2 + (L.bar === "kiri" ? 18 : 0)}" y="${Y + 142}" text-anchor="middle" font-size="${ukuran}" font-weight="700" fill="${warna}">${os.nama}</text>
-    <text x="${X + W / 2 + (L.bar === "kiri" ? 18 : 0)}" y="${Y + 188}" text-anchor="middle" font-size="34" font-weight="500" fill="${warna}">${os.namaDesktop || os.versi}</text></g>`;
+    <text x="${X + W / 2 + (L.bar === "kiri" ? 18 : 0)}" y="${Y + 188}" text-anchor="middle" font-size="34" font-weight="500" fill="${warna}">${os.namaDesktop || os.versi}</text>`;
   $("judulKomputer").textContent = `Komputer yang menampilkan ${namaPenuh(os)}`;
-  if (juaraLama && juaraLama !== os.kunci) {
-    $("layar").classList.remove("nyala");
-    void $("layar").getBoundingClientRect();   // paksa animasi mulai lagi
-    $("layar").classList.add("nyala");
-  }
-  juaraLama = os.kunci;
+  if (juaraLama === os.kunci && baru === layarLama) return;   // jangan mengulang animasi yang sedang jalan
+  // Layar yang lama tetap di bawah, jadi yang baru muncul di atasnya tanpa kedip
+  $("layar").innerHTML = `<clipPath id="k"><rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="8"/></clipPath>
+    <g clip-path="url(#k)">${berganti ? `<g>${layarLama}</g>` : ""}<g class="${berganti ? "nyala" : ""}">${baru}</g></g>`;
+  const [langit, belakang, depan] = wallpaper(L).map(w => `rgb(${w.join(" ")})`), akar = document.documentElement.style;
+  akar.setProperty("--wp", langit); akar.setProperty("--wp-a", belakang); akar.setProperty("--wp-b", depan);
+  juaraLama = os.kunci; layarLama = baru;
 }
 
 export function gambarStiker() {
   const j = keadaan.jawaban;
   const baris = [
-    `RAM ${namaOpsi("ram", j.ram)}`,
+    `RAM ${tulisRam(j.ram)}${j.tipeRam === "tahu" ? "" : ` ${teksOpsi("tipeRam", j.tipeRam)}`}`,
     (j.namaCpu || genDari(j).s).replace(/^(AMD|Intel) (?=\w+ )/, ""),
     `${j.tipeDisk.toUpperCase()} ${tulisDisk(j.disk)}`,
     (j.gpu2 ? j.namaGpu2 || GRAFIS[j.gpu2].s : j.namaGpu || GRAFIS[j.gpu].s).replace(/^(AMD|NVIDIA) (?=\w+ )|GeForce | Laptop GPU| Graphics(?= )/g, "")

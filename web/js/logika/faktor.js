@@ -6,15 +6,22 @@
      coret                alasan OS ini nggak bisa dipakai */
 import { EDISI, cariDataGame } from "../data/gudang.js";
 import { teksOpsi } from "../data/pertanyaan.js";
-import { angka, namaPenuh, tulisDisk } from "../util.js";
+import { angka, awalKecil, namaPenuh, tulisDisk, tulisRam } from "../util.js";
 import { cariJalan } from "./aplikasi.js";
 import { cariGame } from "./game.js";
+
+/* Cuma ditawarkan kalau kebiasaannya memang itu */
+const KHUSUS = { server: "Khusus server, tanpa tampilan desktop.", keamanan: "Khusus pengujian keamanan, bukan buat dipakai harian." };
+
+/* RAM paling sedikit (GB) menurut berat desktop-nya. Syarat distro kadang cuma menghitung sistem dasar. */
+const RAM_DESKTOP = [0.5, 1, 2, 2];
 
 /* OS yang nggak lolos di sini langsung dicoret */
 export function syaratMinimum({ os, j, coret }) {
   const ramMin = j.bit32 && os.min.ram32 ? os.min.ram32 : os.min.ram;
   if (j.bit32 && !os.min.bit32) coret.push("Nggak punya versi 32-bit.");
   if (j.ram < ramMin) coret.push(`Butuh RAM minimal ${angka(ramMin)} GB.`);
+  else if (os.desktop && j.ram < RAM_DESKTOP[os.berat]) coret.push(`${os.namaDesktop} butuh RAM sekitar ${RAM_DESKTOP[os.berat]} GB.`);
   if (j.disk < os.min.disk) coret.push(`Butuh disk minimal ${angka(os.min.disk)} GB.`);
   if (os.wajibSsd && j.tipeDisk === "hdd") coret.push("Minta SSD, bukan HDD.");
   if (j.era < os.min.era) coret.push(os.id === "win11"
@@ -22,22 +29,27 @@ export function syaratMinimum({ os, j, coret }) {
     : "Prosesornya terlalu tua buat OS ini.");
   if (os.id === "bazzite" && j.vulkan === "tidak") coret.push("Butuh GPU dengan Vulkan 1.3.");
   if (os.id === "bazzite" && j.tenaga === 0) coret.push("Minta prosesor quad-core 2 GHz, kelas prosesormu umumnya belum sampai.");
-  if (os.khusus && !j.guna.includes(os.khusus)) coret.push("Khusus server, tanpa tampilan desktop.");
-  else if (os.khusus && (j.wajib.length || j.game.length)) coret.push("Tanpa tampilan desktop, jadi aplikasi dan game-mu nggak bisa dibuka.");
+  if (os.khusus && !j.sifat.includes(os.khusus)) coret.push(KHUSUS[os.khusus]);
+  else if (os.khusus === "server" && (j.wajib.length || j.game.length)) coret.push("Tanpa tampilan desktop, jadi aplikasi dan game-mu nggak bisa dibuka.");
 }
 
 /* Rata-rata berbobot: yang dipakai tiap hari dihitung tiga kali yang jarang */
-export function pemakaian({ os, j, tambah }) {
+export function pemakaian({ os, j, tambah, plus }) {
   const bobot = j.guna.reduce((n, g) => n + j.bobot[g], 0);
-  const rata = bobot ? j.guna.reduce((n, g) => n + os.guna[g] * j.bobot[g], 0) / bobot : 6;
+  const rata = bobot ? j.guna.reduce((n, g) => n + (os.guna[g] ?? 6) * j.bobot[g], 0) / bobot : 6;
   tambah("Nilai dasar", 30);
   tambah("Cocok sama pemakaianmu", rata * 4.5);
+  // Kalau cuma buat server, desktop cuma makan RAM. Pemula tetap lebih gampang dengan desktop.
+  if (os.khusus === "server" && j.guna.length === 1 && j.guna[0] === "server" && j.level > 1) {
+    tambah("Tanpa desktop, pas buat server", 3);
+    plus.push("Nggak ada desktop yang makan RAM, jadi utuh buat server.");
+  }
   if (os.geser) tambah("Masa dukungannya hampir habis", os.geser);
 }
 
 /* RAM lega atau pas-pasan buat desktop-nya */
 export function ram({ os, j, tambah, plus, minus }) {
-  const ramTampil = `${j.ram} GB`;
+  const ramTampil = tulisRam(j.ram);
   if (j.ram >= os.nyaman) {
     tambah(`RAM ${ramTampil} sudah lega`, 15);
     plus.push(`RAM ${ramTampil} sudah lega buat ${namaPenuh(os)}.`);
@@ -45,6 +57,7 @@ export function ram({ os, j, tambah, plus, minus }) {
     tambah(`RAM ${ramTampil} masih pas-pasan`, 3);
     minus.push(`RAM ${ramTampil} cukup buat jalan, tapi baru lega di ${os.nyaman} GB.`);
   }
+  if (os.jenis === "windows" && j.ram > 128) minus.push("Edisi Home cuma bisa memakai RAM 128 GB. Ambil edisi Pro supaya terpakai semua.");
   if (os.hemat && j.ram >= 8 && j.gaya !== "ringan") {
     tambah("Terlalu sederhana buat mesinmu", os.berat === 0 ? -22 : -11);
     minus.push("Mesinmu sanggup menjalankan yang lebih lengkap dari ini.");
@@ -118,7 +131,7 @@ export function grafis({ os, j, tambah, plus, minus }) {
     if (os.nvidia > 0 && os.jenis === "linux") plus.push("Driver NVIDIA gampang dipasang.");
     if (os.nvidia < 0) minus.push("Driver NVIDIA perlu langkah tambahan.");
   }
-  if (j.driverLama && ["arch", "cachyos", "fedora"].includes(os.id)) {
+  if (j.driverLama && ["arch", "cachyos", "fedora"].some(id => id === os.id || id === os.mirip)) {
     tambah("Driver NVIDIA lama dipisah", -5);
     minus.push("GTX 750 sampai GTX 10 dan seri MX lama perlu driver lama (seri 580), bukan yang bawaan.");
   }
@@ -168,8 +181,9 @@ export function game({ os, j, tambah, plus, minus, coret, abaikanWajib }) {
   }
 
   // Kuat atau nggaknya mesin menjalankan game sama di semua OS, jadi cuma diberi tahu tanpa poin
-  const berat = hidup.filter(a => a.nilai === 0), lancar = hidup.filter(a => a.nilai === 2);
+  const berat = hidup.filter(a => a.nilai === 0 && !a.coba && !a.tergantung), coba = hidup.filter(a => a.coba), lancar = hidup.filter(a => a.nilai === 2);
   if (berat.length) minus.push(`${sebut(berat)} bakal berat di spekmu, di OS mana pun.`);
+  if (coba.length) minus.push(`${sebut(coba)} di bawah syarat minimum, jadi mungkin cuma jalan di 720p setelan terendah.`);
   if (lancar.length) plus.push(`${sebut(lancar)} harusnya lancar di spekmu.`);
   return semua;
 }
@@ -187,6 +201,6 @@ export function dukungan({ os, j, tambah, minus }) {
 /* Pemakaian yang paling kuat dan paling lemah, tanpa poin */
 export function kuatLemah({ os, j, plus, minus }) {
   const kuat = j.guna.filter(g => os.guna[g] >= 8), lemah = j.guna.filter(g => os.guna[g] <= 4);
-  if (kuat.length) plus.unshift("Kuat buat " + kuat.map(g => teksOpsi("guna", g).toLowerCase()).join(", ") + ".");
-  if (lemah.length) minus.push("Kurang pas buat " + lemah.map(g => teksOpsi("guna", g).toLowerCase()).join(", ") + ".");
+  if (kuat.length) plus.unshift("Kuat buat " + kuat.map(g => awalKecil(teksOpsi("guna", g))).join(", ") + ".");
+  if (lemah.length) minus.push("Kurang pas buat " + lemah.map(g => awalKecil(teksOpsi("guna", g))).join(", ") + ".");
 }

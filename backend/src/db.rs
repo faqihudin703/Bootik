@@ -12,6 +12,8 @@ use crate::Galat;
 const VERSI_DATA: i64 = 3;
 /// Sama, khusus prosesor.json dan grafis.json. Seri yang ditambahkan lewat usulan nggak ikut diganti.
 const VERSI_PERANGKAT: i64 = 2;
+/// Naikkan kalau skor.json atau aplikasi.json berubah. Yang sudah diganti lewat usulan nggak ditimpa.
+const VERSI_SKOR: i64 = 2;
 /// Tanggal angka di backend/data/ dicek dengan tangan.
 const TANGGAL_DATA: &str = "2026-12-29";
 
@@ -29,6 +31,9 @@ CREATE TABLE IF NOT EXISTS sumber  (id TEXT PRIMARY KEY, nama TEXT NOT NULL, url
 CREATE TABLE IF NOT EXISTS keluarga (id TEXT PRIMARY KEY, urut INTEGER NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS prosesor (id TEXT PRIMARY KEY, keluarga TEXT NOT NULL REFERENCES keluarga(id), urut REAL NOT NULL, data TEXT NOT NULL, tambahan INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS grafis  (id TEXT PRIMARY KEY, urut REAL NOT NULL, data TEXT NOT NULL, tambahan INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS skor    (tabel TEXT NOT NULL, kunci TEXT NOT NULL, nilai REAL NOT NULL, diubah INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (tabel, kunci));
+CREATE TABLE IF NOT EXISTS aplikasi (id TEXT PRIMARY KEY, urut INTEGER NOT NULL, data TEXT NOT NULL, diubah INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS kebiasaan (id TEXT PRIMARY KEY, urut INTEGER NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS usulan  (no INTEGER PRIMARY KEY, jenis TEXT NOT NULL, sasaran TEXT NOT NULL, isi TEXT NOT NULL, sumber TEXT NOT NULL,
                                     alasan TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'menunggu', dibuat TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS dicek   (game TEXT PRIMARY KEY, tanggal TEXT NOT NULL, hasil TEXT NOT NULL, catatan TEXT NOT NULL DEFAULT '');
@@ -66,6 +71,8 @@ impl Gudang {
         let g = Gudang(Mutex::new(c));
         g.isi_awal()?;
         g.isi_perangkat()?;
+        g.isi_skor()?;
+        g.isi_kebiasaan()?;
         g.pindahkan()?;
         Ok(g)
     }
@@ -155,6 +162,28 @@ impl Gudang {
         self.kunci().execute_batch("UPDATE game SET data = json_remove(data, '$.situs') WHERE data ->> '$.situs' LIKE 'https://%'
             AND (data ->> '$.situs' LIKE '%.intel.com/%' OR data ->> '$.situs' LIKE '%.amd.com/%' OR data ->> '$.situs' LIKE '%.nvidia.com/%');")?;
         // Rapikan game dan usulan dari versi lama: nomor Steam yang ketinggalan, dan spasi bekas tanda ™ di nama
+        // Tipe RAM yang didukung tiap seri prosesor juga baru ada belakangan
+        for (k, o) in objek(&serde_json::from_str(include_str!("../data/prosesor.json"))?)? {
+            for s in larik(&o["gen"])? {
+                self.kunci().execute("UPDATE prosesor SET data = json_set(data, '$.ddr', json(?2)) WHERE id = ?1 AND data ->> '$.ddr' IS NULL", params![format!("{k}:{}", teks(s, "v")?), s["ddr"].to_string()])?;
+            }
+        }
+        // Edisi tanpa desktop juga menyusul
+        self.kunci().execute("INSERT OR IGNORE INTO desktop VALUES ('tanpa', (SELECT coalesce(max(urut) + 1, 0) FROM desktop), ?1)",
+            [serde_json::from_str::<Value>(include_str!("../data/desktop.json"))?["tanpa"].to_string()])?;
+        for (os, daftar) in objek(&serde_json::from_str(include_str!("../data/edisi.json"))?)? {
+            if !daftar["tanpa"].is_null() {
+                self.tambah_edisi(os, "tanpa", &daftar["tanpa"])?;
+            }
+        }
+        for s in larik(&serde_json::from_str(include_str!("../data/sumber.json"))?)?.iter().filter(|s| s["id"].as_str().is_some_and(|i| i.ends_with(":tanpa"))) {
+            self.kunci().execute("INSERT OR IGNORE INTO sumber (id, nama, url, pola_ram, pola_disk, ram, disk, manual, dicek) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![teks(s, "id")?, teks(s, "nama")?, teks(s, "url")?, teks(s, "polaRam")?, teks(s, "polaDisk")?, s["ram"].as_f64(), s["disk"].as_f64(), s["manual"].as_bool(), "2026-12-31"])?;
+        }
+        // Kebiasaan "keamanan" baru ada belakangan
+        for o in serde_json::from_str::<Value>(include_str!("../data/os.json"))?.as_array().into_iter().flatten() {
+            self.kunci().execute("UPDATE os SET data = json_set(data, '$.guna.keamanan', ?2) WHERE id = ?1 AND data ->> '$.guna.keamanan' IS NULL", params![o["id"].as_str(), o["guna"]["keamanan"].as_f64()])?;
+        }
         self.kunci().execute_batch("UPDATE game SET data = json_set(data, '$.nama', replace(data ->> '$.nama', ' :', ':')) WHERE data ->> '$.nama' LIKE '% :%';
             UPDATE game SET data = json_set(data, '$.steam', CAST(substr(data ->> '$.situs', 36) AS INTEGER))
                 WHERE data ->> '$.steam' IS NULL AND data ->> '$.situs' GLOB 'https://store.steampowered.com/app/[0-9]*';
@@ -189,8 +218,107 @@ impl Gudang {
         Ok(())
     }
 
+    /// Skor kekuatan dan jalan keluar aplikasi. Yang sudah diganti lewat usulan nggak ditimpa.
+    pub fn isi_skor(&self) -> Result<(), Galat> {
+        if self.meta("versi_skor")?.and_then(|v| v.parse::<i64>().ok()) >= Some(VERSI_SKOR) {
+            return Ok(());
+        }
+        let skor: Value = serde_json::from_str(include_str!("../data/skor.json"))?;
+        let aplikasi: Value = serde_json::from_str(include_str!("../data/aplikasi.json"))?;
+        let mut c = self.kunci();
+        let t = c.transaction()?;
+        t.execute_batch("DELETE FROM skor WHERE NOT diubah; DELETE FROM aplikasi WHERE NOT diubah;")?;
+        for (tabel, isi) in objek(&skor)? {
+            for (k, n) in objek(isi)? {
+                t.execute("INSERT OR IGNORE INTO skor (tabel, kunci, nilai) VALUES (?1, ?2, ?3)", params![tabel, k, n.as_f64()])?;
+            }
+        }
+        for (i, a) in larik(&aplikasi)?.iter().enumerate() {
+            t.execute("INSERT OR IGNORE INTO aplikasi (id, urut, data) VALUES (?1, ?2, ?3)", params![teks(a, "id")?, i as i64, a.to_string()])?;
+            // Yang sudah diubah dibiarkan, cuma dilengkapi kalau belum punya kelompok
+            t.execute("UPDATE aplikasi SET data = json_set(data, '$.grup', ?2) WHERE id = ?1 AND data ->> '$.grup' IS NULL", params![teks(a, "id")?, teks(a, "grup")?])?;
+        }
+        t.execute("INSERT OR REPLACE INTO meta VALUES ('versi_skor', ?1)", [VERSI_SKOR.to_string()])?;
+        t.commit()?;
+        Ok(())
+    }
+
+    /// Yang sudah diganti lewat usulan nggak ditimpa
+    fn isi_kebiasaan(&self) -> Result<(), Galat> {
+        for (i, k) in crate::kebiasaan::bawaan()?.iter().enumerate() {
+            self.kunci().execute("INSERT OR IGNORE INTO kebiasaan VALUES (?1, ?2, ?3)", params![teks(k, "id")?, i as i64, k.to_string()])?;
+        }
+        Ok(())
+    }
+
+    pub fn kebiasaan(&self, id: &str) -> Result<Option<Value>, Galat> {
+        let d: Option<String> = self.kunci().query_row("SELECT data FROM kebiasaan WHERE id = ?1", [id], |r| r.get(0)).optional()?;
+        Ok(d.map(|d| serde_json::from_str(&d)).transpose()?)
+    }
+
+    pub fn semua_kebiasaan(&self) -> Result<Vec<Value>, Galat> {
+        let c = self.kunci();
+        let mut s = c.prepare("SELECT data FROM kebiasaan ORDER BY urut")?;
+        let b = s.query_map([], |r| r.get::<_, String>(0))?;
+        b.map(|b| Ok(serde_json::from_str(&b?)?)).collect()
+    }
+
+    pub fn simpan_kebiasaan(&self, id: &str, data: &Value) -> Result<(), Galat> {
+        self.kunci().execute(
+            "INSERT INTO kebiasaan SELECT ?1, coalesce(max(urut), 0) + 1, ?2 FROM kebiasaan WHERE true
+             ON CONFLICT (id) DO UPDATE SET data = excluded.data", params![id, data.to_string()])?;
+        Ok(())
+    }
+
+    pub fn skor(&self, tabel: &str, kunci: &str) -> Result<Option<f64>, Galat> {
+        Ok(self.kunci().query_row("SELECT nilai FROM skor WHERE tabel = ?1 AND kunci = ?2", [tabel, kunci], |r| r.get(0)).optional()?)
+    }
+
+    pub fn simpan_skor(&self, tabel: &str, kunci: &str, nilai: f64) -> Result<(), Galat> {
+        self.kunci().execute("INSERT OR REPLACE INTO skor VALUES (?1, ?2, ?3, 1)", params![tabel, kunci, nilai])?;
+        Ok(())
+    }
+
+    pub fn semua_skor(&self) -> Result<Value, Galat> {
+        let c = self.kunci();
+        let mut s = c.prepare("SELECT tabel, kunci, nilai FROM skor ORDER BY tabel, kunci")?;
+        let mut h = json!({});
+        for b in s.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, f64>(2)?)))? {
+            let (tabel, kunci, n) = b?;
+            if h[&tabel].is_null() {
+                h[&tabel] = json!({});
+            }
+            h[&tabel][&kunci] = if n.fract() == 0.0 { json!(n as i64) } else { json!(n) };
+        }
+        Ok(h)
+    }
+
+    pub fn aplikasi(&self, id: &str) -> Result<Option<Value>, Galat> {
+        let d: Option<String> = self.kunci().query_row("SELECT data FROM aplikasi WHERE id = ?1", [id], |r| r.get(0)).optional()?;
+        Ok(d.map(|d| serde_json::from_str(&d)).transpose()?)
+    }
+
+    pub fn semua_aplikasi(&self) -> Result<Vec<Value>, Galat> {
+        let c = self.kunci();
+        let mut s = c.prepare("SELECT data FROM aplikasi ORDER BY urut")?;
+        let b = s.query_map([], |r| r.get::<_, String>(0))?;
+        b.map(|b| Ok(serde_json::from_str(&b?)?)).collect()
+    }
+
+    pub fn simpan_aplikasi(&self, id: &str, data: &Value) -> Result<(), Galat> {
+        self.kunci().execute(
+            "INSERT INTO aplikasi SELECT ?1, coalesce(max(urut), 0) + 1, ?2, 1 FROM aplikasi WHERE true
+             ON CONFLICT (id) DO UPDATE SET data = excluded.data, diubah = 1", params![id, data.to_string()])?;
+        Ok(())
+    }
+
+    pub fn ada_grafis(&self, id: &str) -> Result<bool, Galat> {
+        Ok(self.kunci().query_row("SELECT EXISTS (SELECT 1 FROM grafis WHERE id = ?1)", [id], |r| r.get(0))?)
+    }
+
     /// Semua data yang dibutuhkan halaman web, dalam satu objek.
     pub fn semua(&self) -> Result<Value, Galat> {
+        let (skor, aplikasi, kebiasaan) = (self.semua_skor()?, self.semua_aplikasi()?, self.semua_kebiasaan()?);
         let c = self.kunci();
         let daftar = |sql: &str| -> Result<Vec<(String, Value)>, Galat> {
             let mut s = c.prepare(sql)?;
@@ -233,7 +361,7 @@ impl Gudang {
         let grafis: Map<String, Value> = daftar("SELECT id, data FROM grafis ORDER BY urut")?.into_iter().collect();
 
         let dicek: String = c.query_row("SELECT nilai FROM meta WHERE kunci = 'dicek'", [], |r| r.get(0))?;
-        Ok(json!({ "dicek": dicek, "os": os, "desktop": desktop, "edisi": edisi, "game": game, "sumber": sumber, "prosesor": prosesor, "grafis": grafis }))
+        Ok(json!({ "dicek": dicek, "os": os, "desktop": desktop, "edisi": edisi, "game": game, "sumber": sumber, "prosesor": prosesor, "grafis": grafis, "skor": skor, "aplikasi": aplikasi, "kebiasaan": kebiasaan }))
     }
 
     // ---------- Pengecekan ----------
@@ -288,6 +416,11 @@ impl Gudang {
         let mut c = self.kunci();
         let t = c.transaction()?;
         let (os, edisi) = id.split_once(':').unwrap_or((id, ""));
+        // Syarat tanpa desktop selalu terpisah, supaya nggak menurunkan syarat edisi lainnya
+        if edisi == "tanpa" {
+            t.execute("UPDATE edisi SET data = json_set(data, '$.min', json((SELECT data -> '$.min' FROM os WHERE id = ?1)))
+                       WHERE os_id = ?1 AND desktop_id = 'tanpa' AND json_type(data, '$.min') IS NULL", [os])?;
+        }
         // Edisi yang belum punya "min" sendiri mengikuti distronya
         let punya: bool = t.query_row(
             "SELECT EXISTS (SELECT 1 FROM edisi WHERE os_id = ?1 AND desktop_id = ?2 AND json_type(data, '$.min') = 'object')",
@@ -370,6 +503,104 @@ impl Gudang {
 
     pub fn hari_ini(&self) -> Result<String, Galat> {
         Ok(self.kunci().query_row("SELECT date('now', 'localtime')", [], |r| r.get(0))?)
+    }
+
+    // ---------- OS dari usulan ----------
+
+    pub fn data_os(&self, id: &str) -> Result<Option<Value>, Galat> {
+        let d: Option<String> = self.kunci().query_row("SELECT data FROM os WHERE id = ?1", [id], |r| r.get(0)).optional()?;
+        Ok(d.map(|d| serde_json::from_str(&d)).transpose()?)
+    }
+
+    pub fn simpan_os(&self, id: &str, data: &Value) -> Result<(), Galat> {
+        self.kunci().execute("UPDATE os SET data = ?2 WHERE id = ?1", params![id, data.to_string()])?;
+        Ok(())
+    }
+
+    pub fn daftar_desktop(&self) -> Result<Vec<String>, Galat> {
+        let c = self.kunci();
+        let mut s = c.prepare("SELECT id FROM desktop ORDER BY urut")?;
+        let b = s.query_map([], |r| r.get(0))?;
+        Ok(b.collect::<Result<_, _>>()?)
+    }
+
+    /// RAM dan disk minimum satu OS atau edisinya
+    pub fn minimum(&self, id: &str) -> Result<(f64, f64), Galat> {
+        let id = crate::distro::sasaran_sumber(id);
+        let (os, edisi) = id.split_once(':').unwrap_or((&id, ""));
+        Ok(self.kunci().query_row(
+            "SELECT coalesce(e.data ->> '$.min.ram', o.data ->> '$.min.ram'), coalesce(e.data ->> '$.min.disk', o.data ->> '$.min.disk')
+             FROM os o LEFT JOIN edisi e ON e.os_id = o.id AND e.desktop_id = ?2 WHERE o.id = ?1", [os, edisi], |r| Ok((r.get(0)?, r.get(1)?)))?)
+    }
+
+    /// Tambah satu edisi di urutan terakhir. false kalau OS-nya nggak ada atau edisinya sudah ada.
+    pub fn tambah_edisi(&self, os: &str, desktop: &str, isi: &Value) -> Result<bool, Galat> {
+        Ok(self.kunci().execute(
+            "INSERT INTO edisi SELECT ?1, ?2, coalesce((SELECT max(urut) + 1 FROM edisi WHERE os_id = ?1), 0), ?3
+             WHERE EXISTS (SELECT 1 FROM os WHERE id = ?1) AND NOT EXISTS (SELECT 1 FROM edisi WHERE os_id = ?1 AND desktop_id = ?2)",
+            params![os, desktop, isi.to_string()])? > 0)
+    }
+
+    pub fn tambah_os(&self, id: &str, data: &Value, desktop: &[&str], nama: &str, sumber: &str) -> Result<(), Galat> {
+        let mut c = self.kunci();
+        let t = c.transaction()?;
+        t.execute("INSERT INTO os SELECT ?1, max(urut) + 1, ?2 FROM os", params![id, data.to_string()])?;
+        for (i, d) in desktop.iter().enumerate() {
+            t.execute("INSERT INTO edisi VALUES (?1, ?2, ?3, '{}')", params![id, d, i as i64])?;
+        }
+        t.execute("INSERT OR REPLACE INTO sumber (id, nama, url, pola_ram, pola_disk, ram, disk, manual, status, dicek) VALUES (?1, ?2, ?3, '', '', ?4, ?5, 1, 'manual', date('now', 'localtime'))",
+            params![id, nama, sumber, data["min"]["ram"].as_f64(), data["min"]["disk"].as_f64()])?;
+        t.commit()?;
+        Ok(())
+    }
+
+    /// Pindahkan isi data.db-wal ke data.db, supaya yang disalin sebagai cadangan lengkap
+    pub fn rapatkan(&self) -> Result<(), Galat> {
+        self.kunci().query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
+        Ok(())
+    }
+
+    /// Dibaca lagi dan ternyata nggak berubah
+    pub fn sumber_dicek(&self, id: &str) -> Result<(), Galat> {
+        self.kunci().execute("UPDATE sumber SET dicek = date('now', 'localtime') WHERE id = ?1", [id])?;
+        Ok(())
+    }
+
+    /// Cuma lewat perintah pemilik. Yang bawaan dilindungi, karena bisa dipakai aturan di kode.
+    pub fn hapus(&self, jenis: &str, id: &str) -> Result<(), Galat> {
+        let mut c = self.kunci();
+        let t = c.transaction()?;
+        let n = match jenis {
+            "os" => {
+                let boleh: bool = t.query_row("SELECT EXISTS (SELECT 1 FROM os WHERE id = ?1 AND data ->> '$.ditambah')", [id], |r| r.get(0))?;
+                let ada: bool = t.query_row("SELECT EXISTS (SELECT 1 FROM os WHERE id = ?1)", [id], |r| r.get(0))?;
+                if ada && !boleh {
+                    return Err("yang bisa dihapus cuma OS yang ditambahkan lewat usulan".into());
+                }
+                t.execute("DELETE FROM edisi WHERE os_id = ?1", [id])?;
+                t.execute("DELETE FROM sumber WHERE id = ?1", [id])?;
+                t.execute("DELETE FROM os WHERE id = ?1", [id])?
+            }
+            "game" => t.execute("DELETE FROM game WHERE id = ?1", [id])?,
+            "aplikasi" => {
+                if include_str!("../data/aplikasi.json").contains(&format!("\"id\": \"{id}\",\n  \"nama\"")) {
+                    return Err("yang bisa dihapus cuma aplikasi yang ditambahkan lewat usulan".into());
+                }
+                t.execute("DELETE FROM aplikasi WHERE id = ?1", [id])?
+            }
+            "kebiasaan" => {
+                if crate::distro::GUNA.contains(&id) {
+                    return Err("kebiasaan dasar nggak bisa dihapus, karena dipakai hitungan. Minta AI menyembunyikannya".into());
+                }
+                t.execute("DELETE FROM kebiasaan WHERE id = ?1", [id])?
+            }
+            _ => return Err("yang bisa dihapus: os, game, aplikasi, atau kebiasaan".into()),
+        };
+        if n == 0 {
+            return Err(format!("{jenis} \"{id}\" nggak ada").into());
+        }
+        t.commit()?;
+        Ok(())
     }
 
     // ---------- Versi OS ----------
@@ -494,7 +725,9 @@ impl Gudang {
         for sql in [
             "SELECT 'os', id, nama || ': ' || CASE status WHEN 'manual' THEN 'situsnya menolak dibaca program' WHEN 'berubah' THEN 'angka di situs beda dari data'
                  WHEN 'gagal' THEN 'situsnya nggak bisa dibuka' ELSE 'angkanya nggak ketemu di halaman' END, url
-             FROM sumber WHERE status IN ('manual', 'berubah', 'gagal', 'tak_terbaca')",
+             FROM sumber WHERE status IN ('manual', 'berubah', 'gagal', 'tak_terbaca')
+               -- yang harus dibaca manual cukup tiap tiga bulan
+               AND NOT (status = 'manual' AND coalesce(dicek, '') > date('now', 'localtime', '-90 days'))",
             "SELECT 'os', id, 'versi utama baru, syarat minimumnya masih dari versi ' || (data ->> '$.syaratDari'), data ->> '$.situs' FROM os WHERE data ->> '$.syaratDari' IS NOT NULL",
             "SELECT 'game', id, (data ->> '$.nama') || ': ' || CASE WHEN coalesce(catatan_cek, '') <> '' THEN catatan_cek ELSE
                  'belum ada' || iif(data ->> '$.ram' IS NULL, ' ram', '') || iif(data ->> '$.disk' IS NULL, ' disk', '') || iif(coalesce(data ->> '$.gpu', '') = '', ' gpu', '') END, NULL
@@ -610,6 +843,10 @@ pub fn saring_jawaban(v: &Value) -> Option<Value> {
         return None;
     }
     bersih.insert("gpu2".into(), kedua.into());
+    // Tautan dari versi lama belum menyebut tipe RAM
+    if let Some(t) = asal.get("tipeRam").and_then(Value::as_str).filter(|t| t.len() <= 4 && t.bytes().all(|b| b.is_ascii_alphanumeric())) {
+        bersih.insert("tipeRam".into(), t.into());
+    }
     for k in ["ram", "disk", "level"] {
         let n = asal.get(k)?.as_f64().filter(|n| (0.0..=100_000.0).contains(n))?;
         bersih.insert(k.into(), json!(n));

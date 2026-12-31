@@ -1,47 +1,63 @@
 /* Mengubah nama prosesor dan kartu grafis jadi angka kekuatan, supaya mesin
-   pengguna bisa dibandingkan dengan syarat game. Tabelnya di data/kekuatan.js. */
-import { GPU_ARC, GPU_KELOMPOK, GPU_MX, GPU_NVIDIA, GPU_NVIDIA_LAPTOP, GPU_RADEON_LAMA, GPU_RX, SATU_INTI } from "../data/kekuatan.js";
-import { GRAFIS } from "../data/grafis.js";
+   pengguna bisa dibandingkan dengan syarat game. Angkanya dari database (backend/data/skor.json).
+
+   Grafis  : GTX 1060 6 GB = 100
+   Prosesor: Core i5-8400 = 100, tabel "inti" berisi kekuatan satu intinya
+   Cukup buat membedakan "kurang", "pas", dan "lega", tapi bukan buat menebak FPS.
+
+   Grafis bawaan dicocokkan dengan skor 3DMark Fire Strike Graphics (technical.city dan Notebookcheck,
+   Desember 2026): dibagi 130, karena GTX 1060 dapat 12.984. Yang Intel dikurangi sekitar sepersepuluh,
+   karena hasilnya di 3DMark biasanya lebih bagus daripada di game. Sisanya perkiraan pembuat.
+
+   kelompok     : dipakai kalau cuma tahu kelompoknya (lihat GRAFIS), diambil yang paling lemah
+   kelompokatas : yang paling kuat, supaya ketahuan kalau jawabannya tergantung tipenya
+   vegabaru     : Vega di Ryzen 4000 dan 5000, jauh lebih kencang dari Vega bernomor sama sebelumnya */
+import { GRAFIS, SKOR } from "../data/gudang.js";
 import { bacaCpu } from "./baca-nama.js";
+import { pelanKarenaRam } from "./memori-ram.js";
 
 /* Satu nama kartu jadi angka. null kalau nggak dikenal. */
 export function tenagaSatuGpu(teks, laptop = false) {
   const t = teks.toLowerCase().replace(/[()]/g, " ").replace(/(\d)-(xt|ti)/g, "$1 $2");
   let m;
   laptop = laptop || /laptop|mobile|max-q|notebook/.test(t);
-  if (/\b(geforce|nvidia) ?(fx ?)?[5-7][1-9]\d{2}\b|\b(ati|radeon) (x\d{3,4}|9[2-8]\d{2})\b/.test(t)) return 0.4;   // tahun 2002 sampai 2006
-  if ((m = t.match(/\bmx ?(\d{3})/))) return GPU_MX[m[1]] || 25;
-  if (/\b(80[456]0)s/.test(t)) return { 8040: 115, 8050: 160, 8060: 180 }[t.match(/80[456]0/)[0]];
-  if ((m = t.match(/\b(6[1-8]0|7[4-8]0|8[2-9]0)m\b/)) && !/geforce|nvidia|gt/.test(t))
-    return { "610": 10, "660": 36, "680": 55, "740": 35, "760": 52, "780": 65, "820": 20, "840": 42, "860": 60, "880": 75, "890": 82 }[m[1]] || 36;
-  if ((m = t.match(/vega (\d+)/))) return { 64: 135, 56: 120, 11: 25, 10: 22, 9: 22, 8: 22, 7: 20, 6: 17, 5: 14, 3: 9, 2: 6 }[m[1]] || 10;
-  if ((m = t.match(/\brx ?(\d{3,4}) ?(xtx|xt|m|s)?\b/))) return GPU_RX[m[1] + (m[2] || "")] || GPU_RX[m[1]] || null;
+  if (/\b(geforce|nvidia) ?(fx ?)?[5-7][1-9]\d{2}\b|\b(ati|radeon) (x\d{3,4}|9[2-8]\d{2})\b/.test(t)) return SKOR.umum.jadul;   // tahun 2002 sampai 2006
+  if ((m = t.match(/\bmx ?(\d{3})/))) return SKOR.mx[m[1]] || 25;
+  if ((m = t.match(/\b80[456]0s/))) return SKOR.radeonbawaan[m[0]];
+  if ((m = t.match(/\b([6-9]\d0)m\b/)) && SKOR.radeonbawaan[m[1]] && !/geforce|nvidia|gt/.test(t))
+    return SKOR.radeonbawaan[m[1]];
+  if ((m = t.match(/vega (\d+)/))) return SKOR.vegalama[m[1]] || 10;
+  if ((m = t.match(/\brx ?(\d{3,4}) ?(xtx|xt|m|s)?\b/))) return SKOR.rx[m[1] + (m[2] || "")] || SKOR.rx[m[1]] || null;
   if ((m = t.match(/\b(r[579]|hd) ?(m?\d{3,4})x?/)) && !/intel|graphics (5|6)\d\d/.test(t)) {
-    const kunci = `${m[1]} ${m[2]}`, k = Object.keys(GPU_RADEON_LAMA).filter(x => kunci.startsWith(x)).sort((a, b) => b.length - a.length)[0];
-    if (k) return GPU_RADEON_LAMA[k];
+    const kunci = `${m[1]} ${m[2]}`, k = Object.keys(SKOR.radeonlama).filter(x => kunci.startsWith(x)).sort((a, b) => b.length - a.length)[0];
+    if (k) return SKOR.radeonlama[k];
   }
-  if ((m = t.match(/\barc.*?\b([ab]\d{3})(?!v|t)\b/))) return { b390: 110, b370: 90 }[m[1]] || GPU_ARC[m[1]] || null;
-  if ((m = t.match(/\bhd ?([2-4])([4-9])\d\d\b/)) && /radeon|\bati\b|\bamd\b/.test(t)) return m[2] < 7 ? 3 : m[1] === "4" ? 10 : 6;   // tahun 2007 sampai 2009
-  if (/\barc\b/.test(t)) return /140v/.test(t) ? 62 : /130v/.test(t) ? 55 : /140t/.test(t) ? 55 : /130t/.test(t) ? 45 : 50;
-  if (/iris/.test(t)) return /iris xe/.test(t) ? 32 : /pro.*580/.test(t) ? 30 : /plus.*6[45]5|g7|550/.test(t) ? 20 : /5100|6100/.test(t) ? 10 : 16;
+  if ((m = t.match(/\barc.*?\b([ab]\d{3})(?!v|t)\b/))) return SKOR.arcbawaan[m[1]] || SKOR.arc[m[1]] || null;
+  if ((m = t.match(/\bhd ?([2-4])([4-9])\d\d\b/)) && /radeon|\bati\b|\bamd\b/.test(t)) return SKOR.umum[m[2] < 7 ? "radeon hd 2600" : m[1] === "4" ? "radeon hd 4800" : "radeon hd 3800"];   // tahun 2007 sampai 2009
+  if (/\barc\b/.test(t)) return SKOR.arcbawaan[t.match(/\b\d{3}[vt]\b/)?.[0]] || SKOR.arcbawaan.polos;
+  if (/iris/.test(t)) return SKOR.umum[/iris xe/.test(t) ? "irisxe" : /pro.*580/.test(t) ? "iris pro 580" : /plus.*6[45]5|g7|550/.test(t) ? "iris plus" : /5100|6100/.test(t) ? "iris lama" : "iris"];
   if (/uhd|\bhd\b|hd graphics/.test(t) && !/radeon|amd/.test(t)) {
     m = t.match(/(\d{3,4})/);
     const n = m ? +m[1] : 0;
-    return n ? { 770: 17, 750: 16, 730: 12, 710: 7, 630: 10, 620: 9, 617: 8, 615: 8, 610: 6, 605: 5, 600: 4, 530: 9, 520: 7, 515: 6, 510: 6, 505: 4, 500: 3.5, 405: 3, 400: 2.5, 6000: 8, 5600: 7, 5500: 6, 5300: 5, 5000: 7, 4600: 6, 4400: 4.5, 4200: 4, 4000: 4, 3000: 2, 2500: 2, 2000: 1.5 }[n] || 6 : /uhd/.test(t) ? 14 : 3;
+    return n ? SKOR.intelhd[n] || 6 : SKOR.intelhd[/uhd/.test(t) ? "uhd polos" : "polos"];
   }
   if ((m = t.match(/\b(rtx|gtx|gt|geforce|nvidia) ?(\d{3,4}) ?(ti|super|m)?\b/))) {
     const [, , no, akhir = ""] = m, k = no + (akhir === "m" ? "" : akhir);
-    if (/^[89][46]00$/.test(no)) return 3;
-    if (/^[89]800$/.test(no)) return 8;
-    return (laptop || akhir === "m") && GPU_NVIDIA_LAPTOP[k] || GPU_NVIDIA[k] || GPU_NVIDIA[no] || null;
+    if (/^[89][46]00$/.test(no)) return SKOR.umum["geforce 8600"];
+    if (/^[89]800$/.test(no)) return SKOR.umum["geforce 8800"];
+    return (laptop || akhir === "m") && SKOR.nvidialaptop[k] || SKOR.nvidia[k] || SKOR.nvidia[no] || null;
   }
   return null;
 }
 
 /* Teks syaratnya sama terus, sedangkan skor dihitung ulang tiap slider bergeser */
 function ingat(f) {
-  const sudah = new Map();
-  return teks => { if (!sudah.has(teks)) sudah.set(teks, f(teks)); return sudah.get(teks); };
+  let sudah = new Map(), tabel = SKOR;
+  return teks => {
+    if (tabel !== SKOR) { sudah = new Map(); tabel = SKOR; }   // datanya baru diganti dari backend
+    if (!sudah.has(teks)) sudah.set(teks, f(teks));
+    return sudah.get(teks);
+  };
 }
 
 /* Syarat game menulis beberapa kartu yang dianggap setara. Pakai yang paling ringan.
@@ -78,7 +94,8 @@ function intiCpu(c, t) {
 }
 export function tenagaCpu(cpu, gen, nama = "") {
   // Seri tambahan belum ada di tabel, jadi dianggap sekuat seri terkuat di keluarganya
-  const satu = SATU_INTI[cpu] && (SATU_INTI[cpu][gen] || gen && Math.max(...Object.values(SATU_INTI[cpu])));
+  const seri = Object.keys(SKOR.inti).filter(k => k.startsWith(`${cpu}:`));
+  const satu = SKOR.inti[`${cpu}:${gen}`] || gen && seri.length && Math.max(...seri.map(k => SKOR.inti[k]));
   if (!satu) return null;
   const { inti, faktor } = intiCpu({ cpu, gen }, nama.toLowerCase());
   // Game rata-rata nggak memakai lebih dari enam inti dengan penuh
@@ -94,11 +111,30 @@ export const tenagaSyaratCpu = ingat(teks => {
 });
 
 /* ---------- Tenaga mesin pengguna ---------- */
+
+/* Sebagian nama grafis bawaan dipakai bergantian oleh chip yang jauh beda, jadi prosesornya ikut dilihat.
+   null kalau namanya sudah cukup jelas. */
+function tenagaBawaan(j) {
+  const t = (j.namaGpu || "").toLowerCase(), cpu = (j.namaCpu || "").toLowerCase(), vega = t.match(/vega (\d)\b/);
+  if (j.cpu === "ryzen") {
+    if (vega && ["4000", "5000", "7000"].includes(j.gen)) return SKOR.vegabaru[vega[1]];
+    if (["7000", "9000"].includes(j.gen) && j.gpu === "radeong" && !vega) return SKOR.umum["radeon 2 unit"];           // desktop, cuma dua unit
+  }
+  if (j.cpu === "ultra" && /intel graphics/.test(t)) return SKOR.umum[j.gen === "2" && /2[02]5(?!u)/.test(cpu) ? "ultra 2 kecil" : `ultra ${j.gen}`];   // empat inti Xe, yang 205 dan 225 cuma dua
+  if (/iris plus graphics$/.test(t) && /g7/.test(cpu)) return SKOR.umum["iris plus g7"];
+  if (/uhd graphics$/.test(t)) return j.cpu === "celeron" ? SKOR.umum["uhd celeron"] : j.cpu === "core" && j.gen === "10" ? SKOR.umum["uhd gen10"] : null;   // di gen 10 isinya sama dengan UHD 620 dan 630
+  return null;
+}
 const KELAS = [4, 12, 40, 120];   // untuk kelompok grafis tambahan
+/* Kalau yang dipilih cuma serinya, sekuat apa grafis terbaik di seri itu. 0 kalau tipenya sudah jelas. */
+function tenagaTertinggi(j) {
+  if (j.namaCpu || j.namaGpu || j.gpu2) return 0;
+  if (j.cpu === "ryzen" && j.gen === "7000" && j.gpu === "radeong") return SKOR.radeonbawaan[780];   // laptopnya ada yang pakai 780M
+  return SKOR.kelompokatas[`${j.gpu} ${j.gen}`] || SKOR.kelompokatas[j.gpu] || 0;
+}
 export function tenagaMesin(j) {
   const laptop = /\d(u|h|hs|hx|hq|p|g[1-7])\b/i.test(j.namaCpu || "");
-  const gpu = (id, nama) => !id || id === "tahu" || id === "tanpa" ? null : nama && tenagaSatuGpu(nama, laptop) || GPU_KELOMPOK[id] || KELAS[GRAFIS[id]?.kelas] || null;
-  const dua = [gpu(j.gpu, j.namaGpu), gpu(j.gpu2, j.namaGpu2)].filter(Boolean);
-  // Nama umum "Radeon Graphics" dipakai Vega di laptop dan RDNA 2 dua unit di desktop
-  return { gpu: dua.length ? Math.max(...dua) : null, cpu: tenagaCpu(j.cpu, j.gen, j.namaCpu), cpuTebak: !j.namaCpu };
+  const gpu = (id, nama) => !id || id === "tahu" || id === "tanpa" ? null : nama && tenagaSatuGpu(nama, laptop) || SKOR.kelompok[id] || KELAS[GRAFIS[id]?.kelas] || null;
+  const asli = j.gpu && tenagaBawaan(j) || gpu(j.gpu, j.namaGpu), bawaan = asli && pelanKarenaRam(j) ? asli * 0.85 : asli, dua = [bawaan, gpu(j.gpu2, j.namaGpu2)].filter(Boolean);
+  return { gpu: dua.length ? Math.max(...dua) : null, gpuAtas: tenagaTertinggi(j), cpu: tenagaCpu(j.cpu, j.gen, j.namaCpu), cpuTebak: !j.namaCpu };
 }

@@ -1,7 +1,7 @@
 /* Menyimpan jawaban di browser, dan memeriksa jawaban yang datang dari luar. */
 import { GAME } from "../data/gudang.js";
 import { GRAFIS, PINDAHAN } from "../data/grafis.js";
-import { PILIHAN, langkahTerdekat } from "../data/pertanyaan.js";
+import { LANGKAH_RAM, PILIHAN, langkahTerdekat } from "../data/pertanyaan.js";
 import { PROSESOR, genDari } from "../data/prosesor.js";
 import { keadaan } from "../keadaan.js";
 import { bacaOS } from "../logika/os-kini.js";
@@ -25,10 +25,12 @@ export function terapkan(s) {
   const lama = Array.isArray(s.guna);   // simpanan sebelum ada slider
   for (const g in PILIHAN) {
     const sah = PILIHAN[g].opsi.map(o => o.v);
-    if (PILIHAN[g].tipe === "satu") { if (sah.includes(s[g])) j[g] = s[g]; }
+    if (g === "tipeRam") j[g] = sah.includes(s[g]) ? s[g] : "tahu";   // simpanan lama belum punya
+    else if (PILIHAN[g].tipe === "satu") { if (sah.includes(s[g])) j[g] = s[g]; }
     else j[g] = petaSah(lama ? Object.fromEntries(s[g].map(v => [v, 3])) : s[g], sah);
   }
   j.game = petaSah(lama ? (s.wajib.includes("anticheat") ? { valorant: 3 } : {}) : s.game, GAME.map(g => g.id));
+  if (s.ram > 0) j.ram = langkahTerdekat(s.ram, LANGKAH_RAM);
   if (s.disk > 0) j.disk = lama && s.disk === 128 ? 256 : langkahTerdekat(s.disk);
   if (PROSESOR[s.cpu]) { j.cpu = s.cpu; j.gen = PINDAHAN[s.cpu]?.[s.gen] || s.gen; j.gen = genDari(j).v; }
   const gpu = PINDAHAN.gpu[s.gpu] || s.gpu;
@@ -40,6 +42,8 @@ export function terapkan(s) {
     [j.gpu2, j.namaGpu2] = [gpu, j.namaGpu];
     isiBawaan(j);
   } else if (GRAFIS[gpu]) j.gpu = gpu;
+  const m = s.memori;
+  j.memori = m && m.vram > 0 && m.vram < 512 && m.pinjam >= 0 && m.pinjam < 512 ? { vram: +m.vram, pinjam: +m.pinjam, gpu: String(m.gpu), cpu: String(m.cpu) } : null;
   j.saklar32 = s.saklar32 === true;
   j.osKini = s.osKini ? bacaOS(String(s.osKini.nama)) : null;
 }

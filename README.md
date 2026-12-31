@@ -17,6 +17,7 @@ Banyak komputer lama nggak lolos syarat Windows 11, sementara pilihan distro Lin
 - **Mencarikan jalan keluar aplikasi.** Butuh Microsoft Office tapi RAM cuma 2 GB? Ada pengganti atau cara lewat Wine.
 - **Menilai game.** Spekmu dibandingkan dengan syarat resminya, lalu dicek bisa jalan di Linux atau nggak.
 - **Menyarankan upgrade** kalau memang ada pengaruhnya.
+- **Distronya bisa ditambah** lewat bot, misalnya Manjaro atau Kali Linux, tanpa mengubah kode.
 - **Memperbarui data sendiri** tiap hari dari situs resmi OS, Steam, dan endoflife.date.
 
 ## Mencoba di komputer sendiri

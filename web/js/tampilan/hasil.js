@@ -18,7 +18,13 @@ function tulisSumber(s) {
 export function gambarHasil(juara, kompromi) {
   const os = juara.os;
   $("kompromi").hidden = !kompromi;
-  if ($("namaJuara").textContent !== namaPenuh(os)) $("namaJuara").textContent = namaPenuh(os);
+  const nama = $("namaJuara");
+  if (nama.textContent !== namaPenuh(os)) {
+    const pertama = !nama.textContent;
+    nama.textContent = namaPenuh(os);
+    nama.classList.remove("ganti-nama");
+    if (!pertama) { void nama.offsetWidth; nama.classList.add("ganti-nama"); }   // paksa animasinya mulai lagi
+  }
   $("barNama").textContent = namaPenuh(os);
   $("sipJuara").textContent = os.sip;
   $("osKini").textContent = teksOS(keadaan.jawaban.osKini, os);

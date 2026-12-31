@@ -731,7 +731,7 @@
  },
  {
   "id": "gtav",
-  "nama": "GTA V, mode cerita",
+  "nama": "GTA V Enhanced, mode cerita",
   "grup": "Santai dan petualangan",
   "ram": 8,
   "disk": 105,
@@ -748,6 +748,25 @@
    "gpu": "NVIDIA GeForce RTX 3060 (8GB VRAM) | AMD Radeon RX 6600XT (8GB VRAM)"
   },
   "ssd": true
+ },
+ {
+  "id": "gtavlegacy",
+  "nama": "GTA V Legacy, mode cerita",
+  "grup": "Santai dan petualangan",
+  "ram": 4,
+  "disk": 125,
+  "gpu": "NVIDIA 9800 GT 1GB / AMD HD 4870 1GB (DX 10, 10.1, 11)",
+  "lewat": "proton",
+  "catat": "Ini cuma mode cerita. GTA Online ada di pilihan terpisah.",
+  "steam": 271590,
+  "protondb": "gold",
+  "cpu": "Intel Core 2 Quad CPU Q6600 @ 2.40GHz (4 CPUs) / AMD Phenom 9850 Quad-Core Processor (4 CPUs) @ 2.5GHz",
+  "saran": {
+   "ram": 8,
+   "disk": 125,
+   "cpu": "Intel Core i5 3470 @ 3.2GHz (4 CPUs) / AMD X8 FX-8350 @ 4GHz (8 CPUs)",
+   "gpu": "NVIDIA GTX 660 2GB / AMD HD 7870 2GB"
+  }
  },
  {
   "id": "gtao",
@@ -769,7 +788,8 @@
    "cpu": "Intel Core i5-9600K | AMD Ryzen 5 3600",
    "gpu": "NVIDIA GeForce RTX 3060 (8GB VRAM) | AMD Radeon RX 6600XT (8GB VRAM)"
   },
-  "ssd": true
+  "ssd": true,
+  "catatSyarat": "Ini syarat versi Enhanced. Versi Legacy lebih ringan, tapi pemainnya terpisah dari Enhanced"
  },
  {
   "id": "eldenring",

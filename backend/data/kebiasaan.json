@@ -1,0 +1,10 @@
+[
+ { "id": "web", "nama": "Browsing dan streaming", "ket": "Internetan, nonton, media sosial", "grup": "Harian" },
+ { "id": "kantor", "nama": "Tugas dan kerja kantoran", "ket": "Dokumen, tabel, dan presentasi", "grup": "Harian" },
+ { "id": "keluarga", "nama": "Dipakai orang tua atau anak", "ket": "Harus gampang dan jarang rewel", "grup": "Harian" },
+ { "id": "game", "nama": "Main game", "ket": "Game-nya bisa ditambah di bawah", "grup": "Hiburan dan kreatif" },
+ { "id": "desain", "nama": "Desain dan edit video", "ket": "Gambar, foto, dan video", "grup": "Hiburan dan kreatif" },
+ { "id": "koding", "nama": "Ngoding", "ket": "Bikin web, aplikasi, atau belajar pemrograman", "grup": "Teknis" },
+ { "id": "server", "nama": "Server rumahan", "ket": "Nyala terus buat file, web, atau media", "grup": "Teknis" },
+ { "id": "keamanan", "nama": "Belajar keamanan siber", "ket": "Uji keamanan di mesin sendiri", "grup": "Teknis" }
+]

@@ -12,10 +12,14 @@
 //!
 //! Pengaturan lewat environment: ALAMAT, DB, WEB, CEK_HARI (0 = mati).
 
+mod aplikasi;
 mod aturan;
 mod cek;
 mod db;
+mod distro;
 mod mcp;
+mod kebiasaan;
+mod rapi;
 mod usulan;
 
 use std::{env, sync::Arc, time::Duration};
@@ -95,16 +99,26 @@ async fn layani(gudang: Arc<db::Gudang>) -> Result<(), Galat> {
             header::CACHE_CONTROL,
             HeaderValue::from_static("no-cache"),
         ))
-        .with_state(gudang);
+        .with_state(gudang.clone());
 
     let telinga = tokio::net::TcpListener::bind(&alamat).await?;
     println!("Buka http://{}", telinga.local_addr()?);
     axum::serve(telinga, app)
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
+        .with_graceful_shutdown(diminta_berhenti())
         .await?;
-    Ok(())
+    gudang.rapatkan()?;
+    // Pengecekan harian yang masih jalan nggak perlu ditunggu
+    std::process::exit(0)
+}
+
+/// Ctrl+C, atau SIGTERM dari systemctl stop
+async fn diminta_berhenti() {
+    #[cfg(unix)]
+    if let Ok(mut term) = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+        tokio::select! { _ = tokio::signal::ctrl_c() => {}, _ = term.recv() => {} }
+        return;
+    }
+    let _ = tokio::signal::ctrl_c().await;
 }
 
 /// Cek ulang data kalau pengecekan terakhir sudah `hari` hari yang lalu.

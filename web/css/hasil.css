@@ -1,5 +1,5 @@
 /* Hasil */
-.hasil { background: var(--utama); color: #fff; }
+.hasil { position: relative; background: var(--wp); color: #fff; }
 .hasil :focus-visible { outline-color: var(--aksen); }
 .hasil h2 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1; margin-bottom: 14px; }
 .hasil .sip { font-size: 1.2rem; max-width: 46ch; }
@@ -9,12 +9,12 @@
 .tanda li::before { position: absolute; left: 0; top: 7px; width: 21px; height: 21px; border-radius: 6px; display: grid; place-items: center; font-weight: 700; line-height: 1; }
 .plus li::before { content: "+"; background: #fff; color: var(--utama); }
 .minus li::before { content: "–"; background: var(--aksen); color: var(--tinta); }
-.upgrade { background: var(--utama-tua); border-radius: 16px; padding: 22px; }
+.upgrade { border-radius: 16px; padding: 22px; }
 .upgrade p { margin: 0 0 12px; }
 .upgrade button { display: block; width: 100%; text-align: left; border: 0; border-radius: 10px; background: #fff; color: var(--tinta); padding: 12px 14px; min-height: 52px; margin-top: 8px; line-height: 1.35; }
 .upgrade button:hover { background: var(--kabut-muda); }
 .upgrade strong { display: block; }
-.syarat { margin: 24px 0 0; }
+.syarat { margin: 14px 0 0; border-radius: 16px; padding: 20px 22px 8px; }
 .syarat a, .bagi a { color: inherit; overflow-wrap: anywhere; }
 .bagi { margin: 14px 0 0; }
 .bagi:empty { display: none; }
@@ -25,7 +25,7 @@
 .rincian summary { font: 600 1rem var(--bs-body-font-family); text-decoration: underline; text-underline-offset: 4px; }
 .rincian summary::after { text-decoration: none; display: inline-block; }
 .rincian ul { list-style: none; padding: 0; margin: 0; }
-.rincian li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid #6d95a3; }
+.rincian li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid rgb(255 255 255 / .3); }
 .rincian b { font-variant-numeric: tabular-nums; }
 
 /* Aplikasi wajib */
