@@ -1,14 +1,15 @@
-/* Cara sebuah game jalan di Linux. Daftar game-nya ada di database
-   (backend/data/game.json), dan kolom "lewat" di sana menunjuk ke sini. */
+/* Cara sebuah game jalan di Linux. Daftar game-nya ada di database (backend/data/game.json),
+   dan kolom "lewat" di sana menunjuk ke sini.
 
-export const LEWAT = {
-  native:   { singkat: "Ada versi Linux", cara: "asli", nama: "Versi Linux", poin: 0, teks: "Langsung dipasang seperti biasa." },
-  proton:   { singkat: "Lewat Proton", cara: "proton", nama: "Proton bawaan Steam", poin: -2, vk: true, teks: "Pasang lewat Steam. Kalau tombol Play belum muncul, pilih Proton di Properties, Compatibility." },
-  dwproton: { singkat: "Lewat DW-Proton", cara: "proton", nama: "DW-Proton", poin: -6, vk: true, teks: "" },
-  sober:    { singkat: "Lewat Sober", cara: "ganti", nama: "Sober", poin: -4, vk: true, situs: "https://sober.vinegarhq.org/", teks: "Dipasang dari Flathub." },
-  fortnite: { singkat: "Beta di Linux", cara: "asli", nama: "Fortnite beta Linux", poin: -9, vk: true, era: 4, situs: "https://www.epicgames.com/help/en-US/c-44968506/c-0/a16548002", teks: "" },
-  blokir:   { singkat: "Nggak jalan di Linux", gagal: true }
+   Nama, keterangan, situs, dan poinnya juga dari database (backend/data/setelan.json).
+   Yang di sini cuma yang dipakai aturan: butuh Vulkan, umur prosesor, dan jenis jalannya. */
+import { SETELAN } from "./gudang.js";
+
+const ATURAN = {
+  native: { cara: "asli" }, proton: { cara: "proton", vk: true }, dwproton: { cara: "proton", vk: true },
+  sober: { cara: "ganti", vk: true }, fortnite: { cara: "asli", vk: true, era: 4 }, blokir: { gagal: true }
 };
+export const jalurGame = id => ({ ...SETELAN[`lewat:${id}`], ...ATURAN[id] });
 
 export const KATA_LANCAR = ["Di bawah syarat minimum", "Jalan, setelan rendah sampai sedang", "Harusnya lancar"];
 export const KATA_TERGANTUNG = "Tergantung tipe grafisnya";

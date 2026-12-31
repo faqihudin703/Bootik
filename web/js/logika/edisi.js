@@ -35,7 +35,7 @@ export function rakitEdisi(asal) {
       [g, g === "server" ? n : Math.max(0, g === "keluarga" && d.level === 3 ? 0 : n - (d.hemat ? 0.7 : 0))]));
     return {
       ...os, guna: denganTambahan(guna, os.id), nyaman: d.nyaman, berat: d.berat, hemat: !!d.hemat, versi: d.t, gaya: d.gaya,
-      ...(d.server && { khusus: "server", live: false, catat: d.catat, tambahan: "" }), ...isi,
+      ...(d.server && { khusus: "server", live: false, catat: `${d.catat} ${os.catat}`.trim(), tambahan: isi.min ? "" : os.tambahan }), ...isi,
       kunci: `${os.id}-${id}`, desktop: id, andalan: i === 0, levelDistro: os.level, level: Math.max(os.level, d.level), idle: d.idle,
       namaDesktop: isi.namaDesktop || d.t, ketDesktop: isi.ketDesktop || d.k,
       layar: { ...os.layar, ...d.layar, bar: isi.bar || d.bar }
@@ -56,7 +56,9 @@ export function tulisRilis(os, kini = new Date()) {
   const r = os.rilis;
   if (!r) return "";
   const hari = (kini - new Date(`${r.tanggal}T00:00`)) / 864e5;
-  return `Versi ${r.poin || r.versi}, rilis ${tulisTanggal(r.tanggal)}${r.habis ? ` dan didukung sampai ${tulisTanggal(r.habis)}` : ""}.` +
+  // Tanggalnya milik versi utamanya, bukan versi poin seperti 13.8
+  const awal = r.poin && r.poin !== r.versi ? `Versi ${r.poin}. Versi ${r.versi} pertama rilis` : `Versi ${r.versi}, rilis`;
+  return `${awal} ${tulisTanggal(r.tanggal)}${r.habis ? ` dan didukung sampai ${tulisTanggal(r.habis)}` : ""}.` +
     (hari < 45 ? " Masih baru banget. Kalau mau paling aman, tunggu beberapa minggu." : "") +
     (os.syaratDari ? ` Syarat minimumnya masih dari versi ${os.syaratDari}, belum dicek ulang.` : "");
 }

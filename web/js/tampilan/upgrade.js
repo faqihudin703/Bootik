@@ -1,6 +1,6 @@
 /* Saran upgrade: hitung ulang dengan spek yang lebih baik. */
-import { cariDataGame } from "../data/gudang.js";
-import { LANGKAH_DISK } from "../data/pertanyaan.js";
+import { SETELAN, cariDataGame } from "../data/gudang.js";
+import { LANGKAH_DISK, LANGKAH_RAM } from "../data/pertanyaan.js";
 import { kabari, keadaan } from "../keadaan.js";
 import { diDesktop } from "../logika/bentuk.js";
 import { nilaiGame } from "../logika/game.js";
@@ -13,7 +13,8 @@ import { $ } from "./dom.js";
 export function gambarUpgrade(juara) {
   const j = keadaan.jawaban;
   const ide = [], x = lengkapi(j), game = x.game.map(cariDataGame);
-  const ramGame = Math.max(8, ...game.map(g => g.ram || 0)), ramPerlu = ramGame > 12 ? 16 : ramGame > 8 ? 12 : 8;
+  const ramGame = Math.max(SETELAN.saranram[juara.os.khusus === "server" ? "server" : "biasa"], ...game.map(g => g.ram || 0));   // tanpa desktop, 4 GB sudah lega
+  const ramPerlu = LANGKAH_RAM.find(n => n >= Math.min(ramGame, 64) && ![3, 6, 20, 24, 40].includes(n));
   const ruang = juara.os.min.disk + game.reduce((n, g) => n + (g.disk || 0), 0);
   const diskPerlu = LANGKAH_DISK.find(d => d >= ruang);
   if (j.tipeDisk === "hdd") ide.push({ t: "Ganti HDD ke SSD", ubah: { tipeDisk: "ssd" } });

@@ -68,7 +68,7 @@ Frontend memakai ES module bawaan browser, tanpa alat build. Kodenya dibagi per 
 | Lapis di `web/js/` | Tugas | Isinya |
 | --- | --- | --- |
 | `util.js` | Fungsi kecil | Tulis angka, tanggal, dan mengamankan teks untuk HTML |
-| `data/` | Isi dan daftar pilihan, tanpa aturan | `gudang` (semua data dari database, termasuk `prosesor`, `grafis`, `aplikasi`, dan skor kekuatan), `statis` (salinannya), `pertanyaan`, `aplikasi`, `jalur-game`, `kandidat`, `perintah` |
+| `data/` | Isi dan daftar pilihan, tanpa aturan | `gudang` (semua data dari database, termasuk `prosesor`, `grafis`, `aplikasi`, kebiasaan, setelan, dan skor kekuatan), `statis` (salinannya), `pertanyaan`, `aplikasi`, `jalur-game`, `kandidat`, `perintah` |
 | `logika/` | Hitungan murni, nggak menyentuh halaman | `skor` dan `faktor` (rumus), `edisi` (distro + desktop), `aplikasi`, `game`, `perangkat`, `igpu`, `tenaga`, `memori-grafis`, `memori-ram`, `baca-nama`, `pola`, `baca-spek`, `kandidat`, `os-kini`, `bentuk` (laptop atau PC), `warna` |
 | `keadaan.js` | Jawaban pengguna dan kabar kalau berubah | |
 | `layanan/` | Hubungan ke luar | `server` (backend), `simpanan` (localStorage), `browser` (petunjuk spek) |
@@ -87,6 +87,10 @@ Menjalankan tes frontend (Node 22 ke atas, tanpa memasang apa pun): `npm run tes
 | `backend/src/db.rs` | SQLite: tabel, isi awal, simpan hasil |
 | `backend/src/cek.rs` | Pembanding data dengan situs resmi, Steam, dan endoflife.date |
 | `backend/src/aplikasi.rs` | Memeriksa usulan skor, aplikasi, dan jalurnya |
+| `backend/src/distro.rs` | Memeriksa usulan OS dan distro baru |
+| `backend/src/kebiasaan.rs` | Memeriksa usulan kebiasaan pakai |
+| `backend/src/setelan.rs` | Memeriksa usulan angka saran RAM, batas DDR, dan keterangan jalur game |
+| `backend/src/rapi.rs` | Merapikan isi usulan dan menyatukan pesan salahnya |
 | `backend/src/aturan.rs` | Aturan kerja AI |
 | `backend/src/usulan.rs` | Memeriksa dan menerima usulan data |
 | `backend/src/mcp.rs` | Server MCP untuk aplikasi AI |
@@ -98,7 +102,7 @@ Menjalankan tes frontend (Node 22 ke atas, tanpa memasang apa pun): `npm run tes
 
 | Alamat | Guna |
 | --- | --- |
-| `GET /api/data` | Data OS, desktop, game, aplikasi, perangkat, skor, dan sumbernya |
+| `GET /api/data` | Data OS, desktop, game, aplikasi, kebiasaan, setelan, perangkat, skor, dan sumbernya |
 | `POST /api/hasil` | Simpan jawaban, balasannya kode 8 huruf |
 | `GET /api/hasil/{kode}` | Buka jawaban yang disimpan |
 | `GET /api/sehat` | Cek server hidup |

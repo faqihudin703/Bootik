@@ -110,6 +110,7 @@ Yang bisa diusulkan: OS (syarat, keterangan, tingkat kesulitan, nilai kecocokan)
 | Jenis | Id | Contoh permintaan |
 | --- | --- | --- |
 | `os_baru` | `manjaro` | "Tambahkan Manjaro dan Kali Linux" |
+| `setelan` | `saranram`, `maksddr`, `lewat:sober` | "Naikkan saran RAM jadi 12 GB", "Ganti keterangan Sober" |
 | `kebiasaan` | `web` | "Ganti nama kebiasaan web jadi Internetan", "Sembunyikan kebiasaan server" |
 | `kebiasaan_baru` | `vm` | "Tambahkan kebiasaan Mesin virtual, campuran ngoding dan server" |
 | `skor` | `nvidia:5090`, `radeonbawaan:780` | "Cek skor Radeon 780M di technical.city" |
@@ -119,6 +120,8 @@ Yang bisa diusulkan: OS (syarat, keterangan, tingkat kesulitan, nilai kecocokan)
 Distro baru mewarisi nilai kecocokan dari distro yang paling mirip (`mirip`), lalu cuma boleh digeser paling jauh 2 angka. Jadi AI nggak bisa memenangkan satu distro dengan memberi nilai 10 semua. Distro pengujian keamanan seperti Kali ditandai `khusus: keamanan`, dan baru ditawarkan kalau slider "Belajar keamanan siber" dipakai. Kalau `produk` diisi nama distronya di endoflife.date, versinya ikut diperbarui tiap hari. Syarat RAM dan disk-nya diingatkan untuk dibaca ulang tiap tiga bulan.
 
 Distro yang bisa dipasang tanpa desktop punya edisi `tanpa` di daftar desktop-nya. Edisi itu cuma ditawarkan kalau slider "Server rumahan" dipakai, dan punya syarat RAM dan disk sendiri. Untuk distro yang sudah ada, minta "Tambahkan edisi tanpa desktop ke CachyOS", lalu syaratnya diusulkan dengan id `cachyos:tanpa`.
+
+Semua catatan OS ada di database: `sip`, `catat`, `tambahan`, `kini` (untuk yang sedang memakai OS itu), dan `khas` (catatan yang cuma muncul di mesin tertentu, misalnya Bazzite tanpa Vulkan 1.3). Halaman web cuma membaca. Kalau web diganti atau rusak, datanya nggak ikut berubah, dan `web/js/data/statis.js` cuma salinan data bawaan untuk saat backend mati.
 
 Kebiasaan tambahan nggak punya nilai sendiri di tiap OS. Nilainya rata-rata dari kebiasaan dasar di `campuran`, lalu boleh digeser paling jauh 2 angka untuk OS tertentu. Jadi AI nggak perlu mengarang angka, dan distro yang ditambahkan belakangan langsung ikut dinilai. Delapan kebiasaan dasar bisa diganti namanya atau disembunyikan, tapi nggak bisa dihapus karena dipakai rumusnya.
 

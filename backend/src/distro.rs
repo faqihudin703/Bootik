@@ -9,7 +9,8 @@ use crate::{db::Gudang, rapi, usulan::{alamat_sah, kalimat}, Galat};
 
 pub const GUNA: [&str; 8] = ["web", "kantor", "koding", "game", "desain", "server", "keluarga", "keamanan"];
 const GESER: f64 = 2.0;
-const UMUM: [&str; 11] = ["ram", "disk", "situs", "sip", "catat", "tambahan", "level", "live", "nvidia", "warna", "guna"];
+const KONDISI: [&str; 6] = ["vulkan", "quadcore", "avx2", "driverlama", "bisawin11", "terlalutua"];
+const UMUM: [&str; 13] = ["khas", "kini", "ram", "disk", "situs", "sip", "catat", "tambahan", "level", "live", "nvidia", "warna", "guna"];
 const BARU: [&str; 14] = ["nama", "mirip", "desktop", "rolling", "versi", "tanggal", "habis", "produk", "khusus", "era", "ssd", "bisa32bit", "perkiraan", "kernelLama"];
 const UBAH: [&str; 1] = ["tambahDesktop"];
 
@@ -108,6 +109,31 @@ fn kolom(g: &Gudang, k: &str, v: &Value) -> Result<Value, Galat> {
                 }
             }
             Ok(v.clone())
+        }
+        // Catatan yang cuma muncul di mesin tertentu
+        "khas" => {
+            let mut h = Vec::new();
+            for x in v.as_array().filter(|a| a.len() <= 6).ok_or_else(|| salah("harus daftar, paling banyak 6"))? {
+                let jika = x["jika"].as_str().filter(|j| KONDISI.contains(j)).ok_or_else(|| salah(&format!("tiap isi butuh jika, salah satu dari {}", KONDISI.join(", "))))?;
+                let t = x["teks"].as_str().map(kalimat).filter(|t| !t.is_empty()).ok_or_else(|| salah("tiap isi butuh teks"))?;
+                if x["poin"].as_i64().map_or(!x["poin"].is_null(), |p| !(-20..=10).contains(&p)) {
+                    return Err(salah("poin harus angka bulat -20 sampai 10"));
+                }
+                if let Some(k) = x.as_object().and_then(|o| o.keys().find(|k| !["jika", "teks", "label", "poin", "coret"].contains(&k.as_str()))) {
+                    return Err(salah(&format!("isinya cuma jika, teks, label, poin, coret. Yang salah: {k}")));
+                }
+                let mut b = json!({ "jika": jika, "teks": t });
+                if let Some(l) = x["label"].as_str() {
+                    b["label"] = json!(kalimat(l));
+                }
+                if x["coret"] == true {
+                    b["coret"] = json!(true);
+                } else if !x["poin"].is_null() {
+                    b["poin"] = x["poin"].clone();
+                }
+                h.push(b);
+            }
+            Ok(json!(h))
         }
         "versi" => {
             let t = teks()?;
@@ -234,7 +260,7 @@ pub fn sekarang(g: &Gudang, id: &str) -> Result<Value, Galat> {
     let (ram, disk) = g.minimum(id)?;
     let mut h = json!({ "ram": ram, "disk": disk });
     if !id.contains(':') {
-        for k in ["situs", "sip", "catat", "tambahan", "level", "live", "nvidia", "guna"] {
+        for k in ["situs", "sip", "catat", "tambahan", "level", "live", "nvidia", "khas", "kini", "guna"] {
             h[k] = d[k].clone();
         }
         h["warna"] = d["layar"]["bg"].clone();
@@ -252,7 +278,7 @@ pub fn terapkan(g: &Gudang, jenis: &str, id: &str, isi: &Value, sumber: &str) ->
             return Ok(());
         }
         let mut d = g.data_os(id)?.ok_or("OS-nya sudah nggak ada")?;
-        for k in ["situs", "sip", "catat", "tambahan", "level", "live", "nvidia"] {
+        for k in ["situs", "sip", "catat", "tambahan", "level", "live", "nvidia", "khas", "kini"] {
             if !isi[k].is_null() {
                 d[k] = isi[k].clone();
             }
@@ -298,7 +324,7 @@ pub fn terapkan(g: &Gudang, jenis: &str, id: &str, isi: &Value, sumber: &str) ->
             }
         }
     }
-    for (dari, ke) in [("khusus", "khusus"), ("perkiraan", "perkiraan"), ("kernelLama", "kernelLama"), ("ssd", "wajibSsd")] {
+    for (dari, ke) in [("khas", "khas"), ("kini", "kini"), ("khusus", "khusus"), ("perkiraan", "perkiraan"), ("kernelLama", "kernelLama"), ("ssd", "wajibSsd")] {
         if !isi[dari].is_null() && isi[dari] != false {
             d[ke] = isi[dari].clone();
         }
@@ -316,7 +342,7 @@ pub fn sasaran_sumber(id: &str) -> String {
 pub fn lihat(g: &Gudang) -> Result<Value, Galat> {
     let os: Vec<Value> = g.daftar_os()?.iter().map(|o| json!({ "id": o["id"], "nama": o["nama"], "level": o["level"], "guna": o["guna"], "khusus": o["khusus"] })).collect();
     Ok(json!({
-        "cara": "Menambah distro: jenis os_baru, id huruf kecil dan angka, misalnya manjaro. mirip diisi id distro yang paling dekat (turunan Debian ke debian, turunan Arch yang gampang dipasang ke cachyos, turunan Ubuntu ke mint atau ubuntu). Nilai guna diwarisi dari situ, dan cuma boleh digeser paling jauh 2, jadi isi guna cuma kalau ada alasan jelas. era cuma diisi kalau distronya menolak prosesor 64-bit lama. desktop berisi edisi yang benar-benar disediakan distronya, yang utama pertama. Pakai tanpa kalau distronya resmi bisa dipasang tanpa desktop untuk server, dan taruh paling akhir kecuali distronya memang cuma untuk server. Untuk OS yang sudah ada, edisinya ditambah lewat jenis os dengan kolom tambahDesktop, lalu syaratnya sendiri lewat id seperti debian:tanpa. ram dan disk dari dokumentasi resminya. Kalau angka resminya memang nggak ada, isi perkiraan true. Distro pengujian keamanan seperti Kali dan Parrot wajib khusus keamanan. sip satu kalimat kelebihannya dan catat satu kalimat kekurangannya, bahasa Indonesia santai. warna satu warna khas distronya yang agak gelap. produk diisi kalau distronya ada di endoflife.date, supaya versinya diperbarui otomatis.",
+        "cara": "Menambah distro: jenis os_baru, id huruf kecil dan angka, misalnya manjaro. mirip diisi id distro yang paling dekat (turunan Debian ke debian, turunan Arch yang gampang dipasang ke cachyos, turunan Ubuntu ke mint atau ubuntu). Nilai guna diwarisi dari situ, dan cuma boleh digeser paling jauh 2, jadi isi guna cuma kalau ada alasan jelas. era cuma diisi kalau distronya menolak prosesor 64-bit lama. desktop berisi edisi yang benar-benar disediakan distronya, yang utama pertama. Pakai tanpa kalau distronya resmi bisa dipasang tanpa desktop untuk server, dan taruh paling akhir kecuali distronya memang cuma untuk server. Untuk OS yang sudah ada, edisinya ditambah lewat jenis os dengan kolom tambahDesktop, lalu syaratnya sendiri lewat id seperti debian:tanpa. ram dan disk dari dokumentasi resminya. Kalau angka resminya memang nggak ada, isi perkiraan true. Distro pengujian keamanan seperti Kali dan Parrot wajib khusus keamanan. sip satu kalimat kelebihannya dan catat satu kalimat kekurangannya, bahasa Indonesia santai. warna satu warna khas distronya yang agak gelap. khas berisi catatan yang cuma muncul di mesin tertentu, dan cuma diisi kalau dokumentasinya memang menyebut: vulkan (grafis tanpa Vulkan 1.3), quadcore (prosesor lemah), avx2 (prosesor tanpa AVX2), driverlama (kartu NVIDIA seri lama), terlalutua (prosesor di bawah syarat umur). coret true kalau OS-nya memang nggak bisa dipasang di situ, selain itu poin -20 sampai 10. produk diisi kalau distronya ada di endoflife.date, supaya versinya diperbarui otomatis.",
         "desktop": g.daftar_desktop()?, "os": os
     }))
 }

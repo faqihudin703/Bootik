@@ -11,7 +11,7 @@ use std::io::{BufRead, Write};
 
 use serde_json::{json, Value};
 
-use crate::{aplikasi, aturan, distro, kebiasaan, cek::rapikan, db::{situs_game, Gudang}, usulan, Galat};
+use crate::{aplikasi, aturan, distro, kebiasaan, setelan, cek::rapikan, db::{situs_game, Gudang}, usulan, Galat};
 
 const MODERN: &str = "2026-07-28";
 const LAMA: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -110,6 +110,11 @@ fn alat() -> Value {
         ("merek", json!({ "type": "string", "enum": ["nvidia", "amd", "intel"], "description": "Seri grafis" })),
         ("bawaan", json!({ "type": "boolean", "description": "Seri grafis: true kalau menyatu dengan prosesor" })),
         ("kelas", json!({ "type": "string", "enum": ["2d", "ringan", "menengah", "modern"], "description": "Seri grafis: game seberat apa yang sanggup" })),
+        ("khas", json!({ "type": "array", "description": "OS: catatan yang cuma muncul di mesin tertentu. Mengganti seluruh daftarnya.", "items": { "type": "object", "properties": {
+            "jika": { "type": "string", "enum": ["vulkan", "quadcore", "avx2", "driverlama", "bisawin11", "terlalutua"] }, "teks": { "type": "string" }, "label": { "type": "string" }, "poin": { "type": "integer" }, "coret": { "type": "boolean" } } } })),
+        ("kini", json!({ "type": "string", "description": "OS: satu kalimat untuk orang yang sekarang memakai OS ini" })),
+        ("biasa", json!({ "type": "number", "description": "Setelan saranram. Kolom setelan lain dilihat di lihat_data id setelan." })),
+        ("singkat", json!({ "type": "string", "description": "Setelan lewat: keterangan pendek di daftar game" })),
         ("ket", json!({ "type": "string", "description": "Kebiasaan: frasa pendek penjelasnya" })),
         ("campuran", json!({ "type": "array", "items": { "type": "string", "enum": distro::GUNA }, "description": "Kebiasaan tambahan: id kebiasaan dasar yang membentuknya. Nilainya dihitung dari rata-ratanya." })),
         ("geser", json!({ "type": "object", "description": "Kebiasaan tambahan: id OS dengan angka -2 sampai 2, cuma kalau ada alasan jelas" })),
@@ -166,11 +171,11 @@ fn alat() -> Value {
           "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true } },
         { "name": "perlu_ditinjau", "title": "Yang perlu ditinjau", "description": "Daftar OS dan game yang datanya kosong, berubah, atau nggak bisa dibaca mesin, beserta situs resminya. Buka situs itu dulu sebelum mencari di tempat lain.",
           "inputSchema": { "type": "object", "properties": {} }, "annotations": { "readOnlyHint": true } },
-        { "name": "lihat_data", "title": "Lihat data", "description": "Data satu OS atau game yang sekarang dipakai. Tanpa id, daftar semua OS dan game. Id os menampilkan semua OS, nilai kecocokannya, desktop yang tersedia, dan cara menambah distro. Id kebiasaan menampilkan daftar kebiasaan pakai dan cara mengubahnya. Id prosesor atau grafis menampilkan semua seri perangkat yang sudah ada. Id skor menampilkan angka kekuatan semua kartu grafis dan prosesor beserta cara menghitungnya. Id aplikasi menampilkan aplikasi dan jalur penggantinya di Linux, lalu aplikasi:office untuk rinciannya.",
+        { "name": "lihat_data", "title": "Lihat data", "description": "Data satu OS atau game yang sekarang dipakai. Tanpa id, daftar semua OS dan game. Id os menampilkan semua OS, nilai kecocokannya, desktop yang tersedia, dan cara menambah distro. Id setelan menampilkan angka saran RAM, batas DDR, dan keterangan jalur game. Id kebiasaan menampilkan daftar kebiasaan pakai dan cara mengubahnya. Id prosesor atau grafis menampilkan semua seri perangkat yang sudah ada. Id skor menampilkan angka kekuatan semua kartu grafis dan prosesor beserta cara menghitungnya. Id aplikasi menampilkan aplikasi dan jalur penggantinya di Linux, lalu aplikasi:office untuk rinciannya.",
           "inputSchema": { "type": "object", "properties": { "id": { "type": "string" } } }, "annotations": { "readOnlyHint": true } },
-        { "name": "usulkan", "title": "Usulkan data", "description": "Kirim usulan perubahan, sesuai baca_aturan. Usulan baru menggantikan usulan game yang sama yang masih menunggu. Untuk game, semua kolom di isi bisa diganti, dan catatan dihapus dengan teks kosong. Belum mengubah data sampai disetujui pemilik web. os mengubah OS yang ada, os_baru menambah distro (baca lihat_data id os dulu). seri_prosesor dan seri_grafis menambah seri baru yang belum ada di lihat_data. Tipe baru dari seri yang sudah ada nggak perlu diusulkan. skor mengganti atau menambah angka kekuatan, isinya cuma nilai. aplikasi dan jalur mengganti data dari lihat_data, dan jalur yang belum ada akan ditambahkan. aplikasi_baru butuh nama, grup, ram, era, teks, dan jalur. kebiasaan mengubah daftar kebiasaan pakai, kebiasaan_baru menambahnya (baca lihat_data id kebiasaan dulu).",
+        { "name": "usulkan", "title": "Usulkan data", "description": "Kirim usulan perubahan, sesuai baca_aturan. Usulan baru menggantikan usulan game yang sama yang masih menunggu. Untuk game, semua kolom di isi bisa diganti, dan catatan dihapus dengan teks kosong. Belum mengubah data sampai disetujui pemilik web. os mengubah OS yang ada, os_baru menambah distro (baca lihat_data id os dulu). seri_prosesor dan seri_grafis menambah seri baru yang belum ada di lihat_data. Tipe baru dari seri yang sudah ada nggak perlu diusulkan. skor mengganti atau menambah angka kekuatan, isinya cuma nilai. aplikasi dan jalur mengganti data dari lihat_data, dan jalur yang belum ada akan ditambahkan. aplikasi_baru butuh nama, grup, ram, era, teks, dan jalur. kebiasaan mengubah daftar kebiasaan pakai, kebiasaan_baru menambahnya (baca lihat_data id kebiasaan dulu). setelan mengganti angka dan keterangan umum (baca lihat_data id setelan dulu).",
           "inputSchema": { "type": "object", "required": ["jenis", "id", "isi", "sumber", "alasan"], "properties": {
-              "jenis": { "type": "string", "enum": ["game", "game_baru", "os", "os_baru", "seri_prosesor", "seri_grafis", "skor", "aplikasi", "aplikasi_baru", "jalur", "kebiasaan", "kebiasaan_baru"] },
+              "jenis": { "type": "string", "enum": ["game", "game_baru", "os", "os_baru", "seri_prosesor", "seri_grafis", "skor", "aplikasi", "aplikasi_baru", "jalur", "kebiasaan", "kebiasaan_baru", "setelan"] },
               "id": { "type": "string", "description": "Id dari perlu_ditinjau atau lihat_data. Untuk game_baru, os_baru, dan seri_grafis, id baru berupa huruf kecil dan angka, misalnya rtx60. Untuk seri_prosesor, keluarga:seri, misalnya ryzen:11000. Untuk skor, tabel:kunci, misalnya nvidia:5090. Untuk jalur, aplikasi:jalur, misalnya office:onlyoffice." },
               "isi": { "type": "object", "properties": isi },
               "sumber": { "type": "string", "description": "Alamat https halaman tempat datanya dibaca" },
@@ -211,6 +216,9 @@ fn lihat(g: &Gudang, id: Option<&str>) -> Result<String, Galat> {
     let semua = || ["os", "game"].into_iter().flat_map(|k| d[k].as_array().into_iter().flatten().map(move |x| (k, x)));
     if let Some(h) = id.map(|id| aplikasi::lihat(g, id)).transpose()?.flatten() {
         return Ok(h.to_string());
+    }
+    if id == Some("setelan") {
+        return Ok(setelan::lihat(g)?.to_string());
     }
     if id == Some("kebiasaan") {
         return Ok(kebiasaan::lihat(g)?.to_string());

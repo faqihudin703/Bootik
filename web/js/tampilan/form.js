@@ -1,7 +1,7 @@
 /* Form spek dan kebiasaan pakai: tombol pilihan, slider, serta daftar aplikasi dan game. */
 import { APLIKASI, ringkasAplikasi } from "../data/aplikasi.js";
 import { KEBIASAAN, cariDataGame } from "../data/gudang.js";
-import { LEWAT } from "../data/jalur-game.js";
+import { jalurGame } from "../data/jalur-game.js";
 import { KATA, LANGKAH_DISK, LANGKAH_RAM, PILIHAN } from "../data/pertanyaan.js";
 import { kabari, keadaan } from "../keadaan.js";
 import { tulisDisk, tulisRam } from "../util.js";
@@ -36,7 +36,7 @@ const DAFTAR = {
     kosong: "Belum ada yang dipilih, jadi semua OS dinilai sama rata." },
   wajib: { kotak: "daftarAplikasi", tambah: "tambahAplikasi", cari: id => APLIKASI[id], nama: a => a.pilihan || a.nama, ket: ringkasAplikasi,
     kosong: "Belum ada yang ditambahkan." },
-  game: { kotak: "daftarGame", tambah: "tambahGame", cari: cariDataGame, nama: g => g.nama, ket: g => LEWAT[g.lewat].singkat,
+  game: { kotak: "daftarGame", tambah: "tambahGame", cari: cariDataGame, nama: g => g.nama, ket: g => jalurGame(g.lewat).singkat,
     kosong: "Belum ada. Tambahkan supaya kelihatan game mana yang jalan di Linux dan mana yang nggak." }
 };
 const sudahTampil = {};   // id yang sudah ada di layar, supaya cuma yang baru yang dianimasikan

@@ -1,0 +1,11 @@
+{
+ "saranram": { "ket": "RAM yang disarankan di bagian upgrade (GB). server untuk OS tanpa desktop.", "nilai": { "biasa": 8, "server": 4 } },
+ "ramdesktop": { "ket": "RAM paling sedikit (GB) menurut berat desktop-nya. Di bawah ini desktop-nya dicoret.", "nilai": { "sangatringan": 0.5, "ringan": 1, "sedang": 2, "berat": 2 } },
+ "maksddr": { "ket": "Kapasitas RAM paling besar di komputer biasa (GB), per tipe.", "nilai": { "ddr1": 4, "ddr2": 16, "ddr3": 64, "ddr4": 128, "ddr5": 256 } },
+ "lewat:native": { "ket": "Game yang punya versi Linux.", "nilai": { "singkat": "Ada versi Linux", "nama": "Versi Linux", "poin": 0, "teks": "Langsung dipasang seperti biasa.", "situs": "" } },
+ "lewat:proton": { "ket": "Game Windows lewat Proton bawaan Steam.", "nilai": { "singkat": "Lewat Proton", "nama": "Proton bawaan Steam", "poin": -2, "teks": "Pasang lewat Steam. Kalau tombol Play belum muncul, pilih Proton di Properties, Compatibility.", "situs": "" } },
+ "lewat:dwproton": { "ket": "Game gacha lewat DW-Proton.", "nilai": { "singkat": "Lewat DW-Proton", "nama": "DW-Proton", "poin": -6, "teks": "", "situs": "" } },
+ "lewat:sober": { "ket": "Roblox lewat Sober.", "nilai": { "singkat": "Lewat Sober", "nama": "Sober", "poin": -4, "teks": "Dipasang dari Flathub.", "situs": "https://sober.vinegarhq.org/" } },
+ "lewat:fortnite": { "ket": "Fortnite versi beta Linux.", "nilai": { "singkat": "Beta di Linux", "nama": "Fortnite beta Linux", "poin": -9, "teks": "", "situs": "https://www.epicgames.com/help/en-US/c-44968506/c-0/a16548002" } },
+ "lewat:blokir": { "ket": "Game yang nggak bisa jalan di Linux.", "nilai": { "singkat": "Nggak jalan di Linux" } }
+}

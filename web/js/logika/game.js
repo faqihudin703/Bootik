@@ -1,6 +1,6 @@
 /* Bisa nggaknya sebuah game jalan di satu OS, dan lancar atau nggaknya di mesin ini. */
 import { cariDataGame } from "../data/gudang.js";
-import { LEWAT } from "../data/jalur-game.js";
+import { jalurGame } from "../data/jalur-game.js";
 import { aman, angka, tulisRam } from "../util.js";
 import { memoriGrafis, tulisMemori, vramSyarat } from "./memori-grafis.js";
 import { tenagaSyaratCpu, tenagaSyaratGpu } from "./tenaga.js";
@@ -45,7 +45,7 @@ export function tulisSyaratGame(x) {
 
 /* Bentuk hasilnya sama dengan cariJalan() di logika/aplikasi.js */
 export function cariGame(id, os, j) {
-  const g = cariDataGame(id), l = LEWAT[g.lewat];
+  const g = cariDataGame(id), l = jalurGame(g.lewat);
   const dasar = { game: g, app: { nama: g.nama }, ...nilaiGame(g, j), daftar: [], poin: 0, gagal: false };
   const gagal = alasan => ({ ...dasar, gagal: true, alasan });
   if (j.bit32) return gagal("Butuh prosesor 64-bit.");

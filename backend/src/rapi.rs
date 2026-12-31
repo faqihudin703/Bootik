@@ -7,8 +7,8 @@ use serde_json::{json, Map, Value};
 
 use crate::Galat;
 
-const ANGKA: [&str; 9] = ["ram", "disk", "level", "era", "nvidia", "poin", "nilai", "steam", "tenagaCpu"];
-const YA_TIDAK: [&str; 17] = ["tampil", "ssd", "live", "rolling", "bisa32bit", "perkiraan", "kernelLama", "tanpa32bit", "butuhAvx2", "butuhGpu", "versiAsli", "cumaInfo", "vulkanKurang", "hapus", "bawaan", "aac", "paksa"];
+const ANGKA: [&str; 20] = ["ram", "disk", "level", "era", "nvidia", "poin", "nilai", "steam", "tenagaCpu", "biasa", "server", "ddr1", "ddr2", "ddr3", "ddr4", "ddr5", "sangatringan", "ringan", "sedang", "berat"];
+const YA_TIDAK: [&str; 18] = ["coret", "tampil", "ssd", "live", "rolling", "bisa32bit", "perkiraan", "kernelLama", "tanpa32bit", "butuhAvx2", "butuhGpu", "versiAsli", "cumaInfo", "vulkanKurang", "hapus", "bawaan", "aac", "paksa"];
 
 /// "2", "20 GB", atau "512 MB". Kalimat seperti "2 GB atau lebih" dibiarkan, biar ditolak pemeriksanya.
 fn angka(t: &str) -> Option<Value> {
@@ -21,7 +21,7 @@ fn angka(t: &str) -> Option<Value> {
 fn satu(k: &str, v: &Value) -> Value {
     match v {
         Value::Object(m) => Value::Object(objek(m)),
-        Value::Array(a) if k == "jalur" => a.iter().map(|x| satu("", x)).collect(),
+        Value::Array(a) if k == "jalur" || k == "khas" => a.iter().map(|x| satu("", x)).collect(),
         Value::String(t) if ANGKA.contains(&k) => angka(t).unwrap_or_else(|| v.clone()),
         Value::String(t) if YA_TIDAK.contains(&k) => match t.trim().to_lowercase().as_str() {
             "true" | "ya" => json!(true),

@@ -12,6 +12,7 @@ import { diDesktop } from "../web/js/logika/bentuk.js";
 import { grafisBawaan } from "../web/js/logika/igpu.js";
 import { kandidatCpu } from "../web/js/logika/kandidat.js";
 import { infoRam, ramBisaJadi } from "../web/js/logika/memori-ram.js";
+import { rakitEdisi, tulisRilis } from "../web/js/logika/edisi.js";
 import { memoriGrafis, tulisMemori, vramSyarat } from "../web/js/logika/memori-grafis.js";
 import { tenagaMesin } from "../web/js/logika/tenaga.js";
 import { kontrasPutih, wallpaper } from "../web/js/logika/warna.js";
@@ -199,4 +200,30 @@ test("kebiasaan tambahan dinilai dari campurannya", () => {
   assert.equal(a.guna.vm, (a.guna.koding + a.guna.server) / 2 + 2);
   assert.ok(hitung({ ...isi, guna: { vm: 3 } }).lolos.some(x => x.os.id === "ubuntuserver"));   // ada unsur server
   pasangData(asal);
+});
+
+test("catatan khas distro dan tanggal rilisnya nggak hilang", () => {
+  const asal = structuredClone(statis), debian = asal.os.find(o => o.id === "debian");
+  debian.rilis.poin = "13.8";
+  const alpine = { ...debian, id: "alpine", nama: "Alpine", catat: "Pakai musl.", tambahan: "yang disarankan RAM 512 MB", ditambah: true };
+  pasangData({ ...asal, os: [...asal.os, alpine], edisi: { ...asal.edisi, alpine: { tanpa: {} } } });
+  const e = rakitEdisi(alpine)[0];
+  assert.match(e.catat, /terminal.*Pakai musl/);
+  assert.equal(e.tambahan, "yang disarankan RAM 512 MB");
+  assert.match(tulisRilis(debian, new Date("2026-12-31")), /^Versi 13\.8\. Versi 13 pertama rilis 9 Agustus 2025 dan didukung/);
+  pasangData(statis);
+});
+
+test("catatan dan angka dari database langsung dipakai", () => {
+  const asal = structuredClone(statis), isi = { ...CONTOH.kuliah, wajib: {}, game: { zzz: 2 }, guna: { web: 3 }, level: 3 };
+  asal.setelan["lewat:dwproton"].teks = "Keterangan uji.";
+  asal.setelan.ramdesktop.berat = 12;
+  asal.os.find(o => o.id === "arch").khas = [{ jika: "avx2", teks: "{prosesor} kurang pas.", poin: -9, label: "Uji" }];
+  pasangData(asal);
+  const h = hitung(isi), semua = [...h.lolos, ...h.gugur], cari = id => semua.find(x => x.os.id === id);
+  assert.match(cari("mint").main[0].teks, /Keterangan uji/);
+  assert.ok(!["kde", "gnome"].includes(cari("ubuntu").os.desktop));   // 8 GB sekarang di bawah batas desktop berat
+  const tua = hitung({ ...isi, cpu: "core", gen: "2", namaCpu: "i5-2520M", gpu: "hd4" }), arch = [...tua.lolos, ...tua.gugur].find(x => x.os.id === "arch");
+  assert.ok(arch.rinci.some(r => r.label === "Uji" && r.poin === -9) && arch.minus.includes("i5-2520M kurang pas."));
+  pasangData(statis);
 });

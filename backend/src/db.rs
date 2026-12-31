@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS grafis  (id TEXT PRIMARY KEY, urut REAL NOT NULL, dat
 CREATE TABLE IF NOT EXISTS skor    (tabel TEXT NOT NULL, kunci TEXT NOT NULL, nilai REAL NOT NULL, diubah INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (tabel, kunci));
 CREATE TABLE IF NOT EXISTS aplikasi (id TEXT PRIMARY KEY, urut INTEGER NOT NULL, data TEXT NOT NULL, diubah INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS kebiasaan (id TEXT PRIMARY KEY, urut INTEGER NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS setelan (id TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS usulan  (no INTEGER PRIMARY KEY, jenis TEXT NOT NULL, sasaran TEXT NOT NULL, isi TEXT NOT NULL, sumber TEXT NOT NULL,
                                     alasan TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'menunggu', dibuat TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS dicek   (game TEXT PRIMARY KEY, tanggal TEXT NOT NULL, hasil TEXT NOT NULL, catatan TEXT NOT NULL DEFAULT '');
@@ -73,6 +74,7 @@ impl Gudang {
         g.isi_perangkat()?;
         g.isi_skor()?;
         g.isi_kebiasaan()?;
+        g.isi_setelan()?;
         g.pindahkan()?;
         Ok(g)
     }
@@ -183,6 +185,12 @@ impl Gudang {
         // Kebiasaan "keamanan" baru ada belakangan
         for o in serde_json::from_str::<Value>(include_str!("../data/os.json"))?.as_array().into_iter().flatten() {
             self.kunci().execute("UPDATE os SET data = json_set(data, '$.guna.keamanan', ?2) WHERE id = ?1 AND data ->> '$.guna.keamanan' IS NULL", params![o["id"].as_str(), o["guna"]["keamanan"].as_f64()])?;
+            // Catatan khas OS dulunya ditulis di kode web
+            for k in ["khas", "kini"] {
+                if !o[k].is_null() {
+                    self.kunci().execute(&format!("UPDATE os SET data = json_set(data, '$.{k}', json(?2)) WHERE id = ?1 AND json_type(data, '$.{k}') IS NULL"), params![o["id"].as_str(), o[k].to_string()])?;
+                }
+            }
         }
         self.kunci().execute_batch("UPDATE game SET data = json_set(data, '$.nama', replace(data ->> '$.nama', ' :', ':')) WHERE data ->> '$.nama' LIKE '% :%';
             UPDATE game SET data = json_set(data, '$.steam', CAST(substr(data ->> '$.situs', 36) AS INTEGER))
@@ -248,6 +256,30 @@ impl Gudang {
         for (i, k) in crate::kebiasaan::bawaan()?.iter().enumerate() {
             self.kunci().execute("INSERT OR IGNORE INTO kebiasaan VALUES (?1, ?2, ?3)", params![teks(k, "id")?, i as i64, k.to_string()])?;
         }
+        Ok(())
+    }
+
+    fn isi_setelan(&self) -> Result<(), Galat> {
+        for (id, s) in crate::setelan::bawaan()? {
+            self.kunci().execute("INSERT OR IGNORE INTO setelan VALUES (?1, ?2)", params![id, s["nilai"].to_string()])?;
+        }
+        Ok(())
+    }
+
+    pub fn setelan(&self, id: &str) -> Result<Option<Value>, Galat> {
+        let d: Option<String> = self.kunci().query_row("SELECT data FROM setelan WHERE id = ?1", [id], |r| r.get(0)).optional()?;
+        Ok(d.map(|d| serde_json::from_str(&d)).transpose()?)
+    }
+
+    pub fn semua_setelan(&self) -> Result<Value, Galat> {
+        let c = self.kunci();
+        let mut s = c.prepare("SELECT id, data FROM setelan ORDER BY id")?;
+        let b = s.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+        b.map(|b| b.map_err(Galat::from).and_then(|(id, d)| Ok((id, serde_json::from_str(&d)?)))).collect::<Result<Map<_, _>, _>>().map(Value::Object)
+    }
+
+    pub fn simpan_setelan(&self, id: &str, data: &Value) -> Result<(), Galat> {
+        self.kunci().execute("UPDATE setelan SET data = ?2 WHERE id = ?1", params![id, data.to_string()])?;
         Ok(())
     }
 
@@ -318,7 +350,7 @@ impl Gudang {
 
     /// Semua data yang dibutuhkan halaman web, dalam satu objek.
     pub fn semua(&self) -> Result<Value, Galat> {
-        let (skor, aplikasi, kebiasaan) = (self.semua_skor()?, self.semua_aplikasi()?, self.semua_kebiasaan()?);
+        let (setelan, skor, aplikasi, kebiasaan) = (self.semua_setelan()?, self.semua_skor()?, self.semua_aplikasi()?, self.semua_kebiasaan()?);
         let c = self.kunci();
         let daftar = |sql: &str| -> Result<Vec<(String, Value)>, Galat> {
             let mut s = c.prepare(sql)?;
@@ -361,7 +393,7 @@ impl Gudang {
         let grafis: Map<String, Value> = daftar("SELECT id, data FROM grafis ORDER BY urut")?.into_iter().collect();
 
         let dicek: String = c.query_row("SELECT nilai FROM meta WHERE kunci = 'dicek'", [], |r| r.get(0))?;
-        Ok(json!({ "dicek": dicek, "os": os, "desktop": desktop, "edisi": edisi, "game": game, "sumber": sumber, "prosesor": prosesor, "grafis": grafis, "skor": skor, "aplikasi": aplikasi, "kebiasaan": kebiasaan }))
+        Ok(json!({ "dicek": dicek, "os": os, "desktop": desktop, "edisi": edisi, "game": game, "sumber": sumber, "prosesor": prosesor, "grafis": grafis, "skor": skor, "aplikasi": aplikasi, "kebiasaan": kebiasaan, "setelan": setelan }))
     }
 
     // ---------- Pengecekan ----------

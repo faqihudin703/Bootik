@@ -27,6 +27,7 @@
   },
   "sip": "Semua aplikasi Windows jalan apa adanya, termasuk Adobe, AutoCAD, dan game dengan anti-cheat ketat.",
   "catat": "Perlu lisensi resmi. Cek dulu TPM 2.0 dan prosesormu lewat aplikasi PC Health Check.",
+  "khas": [{"jika": "terlalutua", "teks": "{prosesor} nggak masuk daftar resmi Windows 11.", "coret": true}],
   "layar": {
    "bg": "#5c75a1",
    "a": "#7891c0",
@@ -72,6 +73,8 @@
   },
   "sip": "Jalan keluar kalau kamu butuh aplikasi Windows tapi mesinnya nggak lolos syarat Windows 11.",
   "catat": "Dukungan biasa sudah habis. Update keamanan lewat program ESU cuma sampai 12 Oktober 2027, dan harus didaftarkan dulu.",
+  "khas": [{"jika": "bisawin11", "teks": "Mesinmu kemungkinan besar bisa Windows 11.", "label": "Mesinmu bisa Windows 11", "poin": -20}],
+  "kini": "Update keamanannya tinggal lewat ESU, sampai 12 Oktober 2027.",
   "layar": {
    "bg": "#334d6e",
    "a": "#45658e",
@@ -233,6 +236,7 @@
   },
   "sip": "Versi alat dan kernel-nya baru, tapi tetap rapi. Pas buat ngoding.",
   "catat": "Tiap versi cuma didukung sekitar 13 bulan, jadi siap upgrade rutin.",
+  "khas": [{"jika": "driverlama", "teks": "GTX 750 sampai GTX 10 dan seri MX lama perlu driver lama (seri 580), bukan yang bawaan.", "label": "Driver NVIDIA lama dipisah", "poin": -5}],
   "layar": {
    "bg": "#3d5077",
    "a": "#5f739e",
@@ -455,6 +459,7 @@
   },
   "sip": "Steam dan driver sudah terpasang, tinggal login lalu main.",
   "catat": "Paling mulus di GPU AMD. NVIDIA jalan, tapi ada beberapa kekurangan.",
+  "khas": [{"jika": "vulkan", "teks": "Butuh GPU dengan Vulkan 1.3.", "coret": true}, {"jika": "quadcore", "teks": "Minta prosesor quad-core 2 GHz, kelas prosesormu umumnya belum sampai.", "coret": true}],
   "layar": {
    "bg": "#524573",
    "a": "#796a9a",
@@ -494,6 +499,7 @@
   },
   "sip": "Basis Arch yang sudah disetel buat performa, dengan installer yang lebih ramah.",
   "catat": "Update-nya datang terus. Sesekali ada yang perlu dibenerin sendiri.",
+  "khas": [{"jika": "avx2", "teks": "Optimasi CachyOS baru terasa di prosesor yang punya AVX2.", "label": "Optimasinya nggak kepakai", "poin": -8}, {"jika": "driverlama", "teks": "GTX 750 sampai GTX 10 dan seri MX lama perlu driver lama (seri 580), bukan yang bawaan.", "label": "Driver NVIDIA lama dipisah", "poin": -5}],
   "layar": {
    "bg": "#527c75",
    "a": "#6ea299",
@@ -532,6 +538,7 @@
   },
   "sip": "Kamu rakit sendiri dari nol, jadi isinya cuma yang kamu mau.",
   "catat": "Pemasangannya manual dan perawatannya tanggung jawabmu.",
+  "khas": [{"jika": "driverlama", "teks": "GTX 750 sampai GTX 10 dan seri MX lama perlu driver lama (seri 580), bukan yang bawaan.", "label": "Driver NVIDIA lama dipisah", "poin": -5}],
   "layar": {
    "bg": "#48677c",
    "a": "#6489a0",

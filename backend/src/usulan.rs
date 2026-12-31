@@ -3,7 +3,7 @@
 
 use serde_json::{json, Value};
 
-use crate::{aplikasi, cek::rapikan, db::{Gudang, Usulan}, distro, kebiasaan, rapi, Galat};
+use crate::{aplikasi, cek::rapikan, db::{Gudang, Usulan}, distro, kebiasaan, rapi, setelan, Galat};
 
 const GRUP: [&str; 4] = ["Gacha", "Kompetitif", "Olahraga dan simulasi", "Santai dan petualangan"];
 /// Diperiksa di aplikasi.rs
@@ -14,7 +14,7 @@ const LEWAT: [&str; 6] = ["native", "proton", "dwproton", "sober", "fortnite", "
 /// supaya pengusulnya tahu ada yang salah.
 pub fn periksa(g: &Gudang, jenis: &str, sasaran: &str, isi: &Value, sumber: &str, alasan: &str) -> Result<Usulan, Galat> {
     // Daftar kebiasaan keputusan pemilik web, jadi nggak selalu ada halaman rujukannya
-    let kebiasaan = jenis.starts_with("kebiasaan");
+    let kebiasaan = jenis.starts_with("kebiasaan") || jenis == "setelan";
     let sumber = &if kebiasaan && !alamat_sah(sumber) { "permintaan pemilik web".to_string() } else { sumber.to_string() };
     if !kebiasaan && !alamat_sah(sumber) {
         return Err("sumber harus alamat https halaman tempat datanya diambil".into());
@@ -30,7 +30,7 @@ pub fn periksa(g: &Gudang, jenis: &str, sasaran: &str, isi: &Value, sumber: &str
         return Ok(Usulan { no: 0, jenis: jenis.into(), sasaran: sasaran.into(), isi, sumber: sumber.into(), alasan: rapikan(alasan) });
     }
     if kebiasaan {
-        let isi = kebiasaan::periksa(g, jenis, sasaran, asal)?;
+        let isi = if jenis == "setelan" { setelan::periksa(g, sasaran, asal)? } else { kebiasaan::periksa(g, jenis, sasaran, asal)? };
         return Ok(Usulan { no: 0, jenis: jenis.into(), sasaran: sasaran.into(), isi, sumber: sumber.into(), alasan: rapikan(alasan) });
     }
     if LAIN.contains(&jenis) {
@@ -44,7 +44,7 @@ pub fn periksa(g: &Gudang, jenis: &str, sasaran: &str, isi: &Value, sumber: &str
     let boleh: &[&str] = match jenis {
         "game" => &["nama", "grup", "situs", "steam", "ram", "disk", "cpu", "gpu", "saran", "ssd", "catatSyarat", "catat", "catatWin", "lewat", "aac", "aacStatus"],
         "game_baru" => &["nama", "grup", "ram", "disk", "cpu", "gpu", "saran", "ssd", "catatSyarat", "catat", "catatWin", "lewat", "steam", "aac", "aacStatus"],
-        _ => return Err("jenis harus game, game_baru, os, os_baru, seri_prosesor, seri_grafis, skor, aplikasi, aplikasi_baru, jalur, kebiasaan, atau kebiasaan_baru".into()),
+        _ => return Err("jenis harus game, game_baru, os, os_baru, seri_prosesor, seri_grafis, skor, aplikasi, aplikasi_baru, jalur, kebiasaan, kebiasaan_baru, atau setelan".into()),
     };
     match jenis {
         "game_baru" => {
@@ -116,7 +116,7 @@ pub fn situs_perangkat(u: &str) -> bool {
 /// Usulan game digabung dengan yang masih menunggu, lalu kolom yang sama dengan data sekarang dibuang.
 pub fn ajukan(g: &Gudang, mut u: Usulan, paksa: bool) -> Result<String, Galat> {
     let game = u.jenis == "game";
-    let lain = ["skor", "aplikasi", "jalur", "os", "kebiasaan"].contains(&u.jenis.as_str());
+    let lain = ["skor", "aplikasi", "jalur", "os", "kebiasaan", "setelan"].contains(&u.jenis.as_str());
     let antre = g.usulan_menunggu()?.into_iter().rfind(|a| a.jenis == u.jenis && a.sasaran == u.sasaran);
     if game || lain {
         if let Some(a) = antre.as_ref().filter(|a| a.isi["hapus"] != true && u.isi["hapus"] != true) {
@@ -164,7 +164,7 @@ pub fn ajukan(g: &Gudang, mut u: Usulan, paksa: bool) -> Result<String, Galat> {
 
 /// Data yang dipakai sekarang untuk sasaran usulan ini
 fn sekarang(g: &Gudang, u: &Usulan) -> Result<Value, Galat> {
-    if u.jenis == "game" { Ok(g.data_game(&u.sasaran)?.unwrap_or_default()) } else if u.jenis == "os" { distro::sekarang(g, &u.sasaran) } else if u.jenis == "kebiasaan" { Ok(g.kebiasaan(&u.sasaran)?.unwrap_or_default()) } else { aplikasi::sekarang(g, &u.jenis, &u.sasaran) }
+    if u.jenis == "game" { Ok(g.data_game(&u.sasaran)?.unwrap_or_default()) } else if u.jenis == "os" { distro::sekarang(g, &u.sasaran) } else if u.jenis == "setelan" { Ok(g.setelan(&u.sasaran)?.unwrap_or_default()) } else if u.jenis == "kebiasaan" { Ok(g.kebiasaan(&u.sasaran)?.unwrap_or_default()) } else { aplikasi::sekarang(g, &u.jenis, &u.sasaran) }
 }
 
 /// Isi lama untuk kolom yang diusulkan saja, supaya pemilik bisa membandingkan.
@@ -327,6 +327,7 @@ pub fn terima(g: &Gudang, u: &Usulan) -> Result<(), Galat> {
             if u.jenis == "game" { g.terapkan_game(&u.sasaran, &isi)? } else { g.tambah_game(&u.sasaran, &isi)? }
             g.tandai_dicek(&u.sasaran, "diterima", "")?;
         }
+        "setelan" => setelan::terapkan(g, &u.sasaran, &u.isi)?,
         "kebiasaan" | "kebiasaan_baru" => kebiasaan::terapkan(g, &u.sasaran, &u.isi)?,
         j if LAIN.contains(&j) => aplikasi::terapkan(g, j, &u.sasaran, &u.isi)?,
         "seri_prosesor" => g.tambah_prosesor(&u.sasaran, &u.isi)?,

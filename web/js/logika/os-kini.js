@@ -19,8 +19,9 @@ export function bacaOS(teks) {
 /* Satu kalimat tentang OS sekarang dibanding rekomendasinya */
 export function teksOS(kini, os) {
   if (!kini) return "";
-  if (kini.sama.includes(os.id)) return `Kamu sudah pakai ${kini.nama}. Nggak perlu ganti, cukup pastikan versinya masih dapat update.`;
-  if (kini.jenis === "win10") return `Sekarang kamu pakai ${kini.nama}. Update keamanannya tinggal lewat ESU, sampai 12 Oktober 2027.`;
+  const catatan = OS_LIST.find(o => kini.sama[0] === o.id)?.kini;   // dari database
+  if (kini.sama.includes(os.id)) return `Kamu sudah pakai ${kini.nama}. ${catatan ? `Nggak perlu ganti. ${catatan}` : "Nggak perlu ganti, cukup pastikan versinya masih dapat update."}`;
+  if (catatan) return `Sekarang kamu pakai ${kini.nama}. ${catatan}`;
   if (kini.jenis === "winlama") return `Sekarang kamu pakai ${kini.nama}, yang sudah nggak dapat update keamanan. Pindah memang sebaiknya jangan ditunda.`;
   return `Sekarang kamu pakai ${kini.nama}. Kalau masih lancar dan nyaman, pindah itu pilihan, bukan keharusan.`;
 }

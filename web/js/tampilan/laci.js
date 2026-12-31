@@ -2,7 +2,7 @@
 import { APLIKASI, ringkasAplikasi } from "../data/aplikasi.js";
 import { GAME, KEBIASAAN } from "../data/gudang.js";
 import { GRAFIS } from "../data/grafis.js";
-import { LEWAT } from "../data/jalur-game.js";
+import { jalurGame } from "../data/jalur-game.js";
 import { PROSESOR } from "../data/prosesor.js";
 import { kabari, keadaan } from "../keadaan.js";
 import { bacaCpu, bacaGpu, rapikanNamaCpu, rapikanNamaGpu } from "../logika/baca-nama.js";
@@ -47,7 +47,7 @@ function kelompokLaci() {
   if (mode === "game") {
     for (const g of GAME) {
       if (!peta.has(g.grup)) peta.set(g.grup, []);
-      peta.get(g.grup).push({ v: g.id, t: g.nama, k: LEWAT[g.lewat].singkat, pilih: !!j.game[g.id] });
+      peta.get(g.grup).push({ v: g.id, t: g.nama, k: jalurGame(g.lewat).singkat, pilih: !!j.game[g.id] });
     }
     return [...peta].map(([t, isi]) => ({ t, isi }));
   }

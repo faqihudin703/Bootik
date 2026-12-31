@@ -1,9 +1,10 @@
 /* Tipe RAM: cocok nggaknya dengan prosesor, dan sampai berapa bisa ditambah.
    Tipe yang didukung tiap seri ada di database (kolom ddr di backend/data/prosesor.json). */
+import { SETELAN } from "../data/gudang.js";
 import { genDari } from "../data/prosesor.js";
 
-/* Paling banyak di komputer biasa. Papan server bisa jauh lebih besar. */
-const MAKS = { 1: 4, 2: 16, 3: 64, 4: 128, 5: 256 };
+/* Paling banyak di komputer biasa, dari database. Papan server bisa jauh lebih besar. */
+const maks = n => SETELAN.maksddr[`ddr${n}`] || Infinity;
 const sebut = n => n > 1 ? `DDR${n}` : "DDR";
 
 export function ddrDidukung(j) {
@@ -23,7 +24,7 @@ export function ddrMesin(j) {
 export const pelanKarenaRam = j => { const d = ddrDidukung(j); return ddrMesin(j) === 4 && d.includes(5); };
 
 /* Bisa ditambah sampai sebesar itu atau nggak */
-export const ramBisaJadi = (j, gb) => j.tipeRam !== "lp" && (j.cpu === "xeon" || gb <= (MAKS[ddrMesin(j)] || Infinity));
+export const ramBisaJadi = (j, gb) => j.tipeRam !== "lp" && (j.cpu === "xeon" || gb <= maks(ddrMesin(j)));
 export const namaRam = j => j.tipeRam === "lp" ? "LPDDR" : ddrMesin(j) ? sebut(ddrMesin(j)) : "";
 
 /* Satu kalimat di bawah pilihan RAM */
@@ -32,7 +33,7 @@ export function infoRam(j) {
   const siapa = j.cpu === "tahu" ? `Komputer keluaran ${genDari(j).s}` : j.namaCpu || genDari(j).s;
   if (j.tipeRam === "lp") return "LPDDR menyatu di papan, jadi kapasitasnya nggak bisa ditambah.";
   if (+j.tipeRam && d.length && !d.includes(n)) return `${siapa} biasanya pakai ${daftar}, bukan ${sebut(n)}. Cek lagi salah satunya.`;
-  if (!ramBisaJadi(j, j.ram)) return `${sebut(n)} di komputer biasa paling banyak ${MAKS[n]} GB. Cek lagi kapasitas atau tipenya.`;
+  if (!ramBisaJadi(j, j.ram)) return `${sebut(n)} di komputer biasa paling banyak ${maks(n)} GB. Cek lagi kapasitas atau tipenya.`;
   if (genDari(j).bit32 && j.ram > 4) return "Prosesor 32-bit umumnya cuma bisa memakai sekitar 4 GB.";
   if (!+j.tipeRam && d.length) return d.length === 1 ? `Dari prosesornya, RAM-mu ${daftar}.` : `${siapa} bisa pakai ${daftar}. Kotak tempel di atas bisa membaca tipenya.`;
   if (pelanKarenaRam(j) && !j.gpu2 && !["tahu", "tanpa"].includes(j.gpu)) return "Dengan DDR4, grafis bawaannya sedikit lebih pelan buat game dibanding DDR5.";

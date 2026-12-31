@@ -20,6 +20,7 @@ mod distro;
 mod mcp;
 mod kebiasaan;
 mod rapi;
+mod setelan;
 mod usulan;
 
 use std::{env, sync::Arc, time::Duration};
