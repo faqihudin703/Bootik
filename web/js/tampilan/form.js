@@ -4,6 +4,7 @@ import { KEBIASAAN, cariDataGame } from "../data/gudang.js";
 import { jalurGame } from "../data/jalur-game.js";
 import { KATA, LANGKAH_DISK, LANGKAH_RAM, PILIHAN } from "../data/pertanyaan.js";
 import { kabari, keadaan } from "../keadaan.js";
+import { sudahDiisi } from "../logika/perangkat.js";
 import { tulisDisk, tulisRam } from "../util.js";
 import { $ } from "./dom.js";
 
@@ -16,7 +17,8 @@ const geser = (grup, v, t, ket, kelas) => `<div class="geser ${kelas}"><label fo
   <input type="range" id="${grup}-${v}" min="1" max="3" step="1" data-peta="${grup}" data-id="${v}"><button type="button" class="buang" data-buang="${v}" aria-label="Hapus ${t}">Hapus</button></div>`;
 /* Tulis arti angkanya di samping slider dan warnai jalurnya */
 function warnai(el) {
-  const ukuran = UKURAN[el.id], kata = ukuran ? ukuran.tulis(ukuran.langkah[el.value]) : KATA[el.dataset.peta][el.value];
+  const ukuran = UKURAN[el.id], kata = keadaan.jawaban.belum.includes(el.id) ? "Belum diketahui"
+    : ukuran ? ukuran.tulis(ukuran.langkah[el.value]) : KATA[el.dataset.peta][el.value];
   el.style.setProperty("--isi", (el.value - el.min) / (el.max - el.min));
   el.setAttribute("aria-valuetext", kata);
   const o = el.parentNode.querySelector("output");
@@ -49,7 +51,7 @@ export function isiDaftar(peta) {
 export function isiForm() {
   const j = keadaan.jawaban;
   for (const g in PILIHAN) {
-    if (PILIHAN[g].tipe === "satu") for (const o of PILIHAN[g].opsi) $(`${g}-${o.v}`).checked = j[g] === o.v;
+    if (PILIHAN[g].tipe === "satu") for (const o of PILIHAN[g].opsi) $(`${g}-${o.v}`).checked = j[g] === o.v && !(g === "tipeDisk" && j.belum.includes("disk"));
   }
   for (const id in UKURAN) { $(id).value = UKURAN[id].langkah.indexOf(j[id]); warnai($(id)); }
   $("bit32").checked = j.saklar32;
@@ -57,7 +59,7 @@ export function isiForm() {
 }
 function bacaForm() {
   const j = keadaan.jawaban, gayaLama = j.gaya;
-  for (const g in PILIHAN) if (PILIHAN[g].tipe === "satu") j[g] = PILIHAN[g].opsi.find(o => $(`${g}-${o.v}`).checked).v;
+  for (const g in PILIHAN) if (PILIHAN[g].tipe === "satu") j[g] = PILIHAN[g].opsi.find(o => $(`${g}-${o.v}`).checked)?.v ?? j[g];
   document.querySelectorAll("[data-peta]").forEach(el => {
     j[el.dataset.peta][el.dataset.id] = +el.value;
   });
@@ -69,6 +71,9 @@ function bacaForm() {
 export function pasangForm() {
   let antre = 0;   // slider bisa berubah puluhan kali per detik, gambar cukup sekali per frame
   $("form").addEventListener("input", e => {
+    const isian = { ram: "ram", disk: "disk", tipeRam: "ram", tipeDisk: "disk" }[e.target.name || e.target.id];
+    if (isian) { sudahDiisi(keadaan.jawaban, isian); warnai($(isian)); }
+    if (e.target.id === "disk") $(`tipeDisk-${keadaan.jawaban.tipeDisk}`).checked = true;   // tombolnya ikut menyala lagi
     if (e.target.type === "range") warnai(e.target);
     bacaForm();
     cancelAnimationFrame(antre);

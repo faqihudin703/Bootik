@@ -39,6 +39,10 @@ Situs MX Linux dan Lubuntu menolak dibaca program, jadi cek manual. Kubuntu dan 
 
 Browser nggak pernah menyebut nama prosesor. Yang terbaca cuma chip grafis (di Chrome dan Edge Windows lengkap dengan nomornya, misalnya `0x1636`) dan jumlah thread, bukan jumlah core. `logika/kandidat.js` mencocokkan keduanya: chip Renoir dengan 6 thread pasti Ryzen 5 4500U, sedangkan 12 thread di laptop menyisakan 4600U, 4650U, 4680U, dan 4600H. Kalau kandidatnya lebih dari satu, pengguna yang memilih. Status baterai cuma dilihat untuk membuang tipe PC meja. Untuk tipe yang pasti, pakai kotak tempel.
 
+Browser juga nggak bisa membedakan Mac asli dari Hackintosh, dan jumlah thread di sana nggak bisa dipegang (Safari membatasinya, Chrome bisa melaporkan core fisik), jadi di macOS angkanya diabaikan. Perintah macOS di kotak tempel yang membedakannya: prosesor AMD atau driver VirtualSMC/FakeSMC berarti Hackintosh. Perintah ini sudah dicoba di satu Hackintosh (Ryzen, macOS 26), belum di Mac asli.
+
+Yang nggak kebaca dari browser atau tempelan ditandai **belum diketahui**, bukan diisi seolah pasti. Hasilnya diberi tanda sementara, dan dihitung dengan anggapan yang umum: prosesor keluaran 2013–2017 dan SSD 256 GB. Isian yang sudah dimasukkan pengguna nggak ditimpa.
+
 ## Data yang diperbarui otomatis
 
 Selama server menyala, pengecekan jalan sekali sehari. Kalau server baru dinyalakan setelah lama mati, pengecekannya langsung mengejar.

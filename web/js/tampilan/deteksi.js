@@ -4,11 +4,11 @@ import { GRAFIS } from "../data/grafis.js";
 import { LANGKAH_RAM, langkahTerdekat } from "../data/pertanyaan.js";
 import { PROSESOR, genDari } from "../data/prosesor.js";
 import { kabari, keadaan } from "../keadaan.js";
-import { namaGpuBrowser, osBrowser, pastiLaptop } from "../layanan/browser.js";
+import { namaGpuBrowser, osBrowser, pastiLaptop, threadBrowser } from "../layanan/browser.js";
 import { bacaCpu, bacaGpu, rapikanNamaCpu, rapikanNamaGpu } from "../logika/baca-nama.js";
 import { kandidatCpu } from "../logika/kandidat.js";
 import { catatOS } from "../logika/os-kini.js";
-import { cekKombinasi, isiBawaan } from "../logika/perangkat.js";
+import { catatBacaan, cekKombinasi, isiBawaan, sudahDiisi } from "../logika/perangkat.js";
 import { aman, tulisRam } from "../util.js";
 import { $ } from "./dom.js";
 import { pilihSistem } from "./sistem.js";
@@ -18,6 +18,7 @@ function pakaiCpu(nama) {
   const c = bacaCpu(nama);
   [j.cpu, j.gen, j.namaCpu] = [c.cpu, c.gen, rapikanNamaCpu(nama)];
   keadaan.pesanGpu = isiBawaan(j);
+  sudahDiisi(j, "cpu", j.gpu !== "tahu" && "gpu");
 }
 export function tampilKandidat(calon, thread) {
   $("kandidat").hidden = !calon.length;
@@ -41,7 +42,9 @@ async function deteksi() {
     dapat.push(ram === 8 || ram >= 32 ? `RAM ${ram} GB atau lebih` : `RAM sekitar ${tulisRam(ram)}`);   // batas atasnya 8 di Chrome lama, 32 di yang baru
   }
 
-  const nama = namaGpuBrowser(), g = /or similar/i.test(nama) ? null : bacaGpu(nama);   // Firefox menyamarkan tipenya
+  // Firefox menyamarkan tipenya. Di Hackintosh, "Radeon Pro Graphics" itu nama tempelan yang nggak menunjuk chip mana pun.
+  const nama = namaGpuBrowser(), samar = /or similar/i.test(nama) || (os?.jenis === "mac" && /radeon pro graphics/i.test(nama));
+  const g = samar ? null : bacaGpu(nama);
   let cekSeri = "";
   if (g) {
     const rapi = rapikanNamaGpu(nama);
@@ -49,14 +52,14 @@ async function deteksi() {
     else [j.gpu, j.namaGpu, j.gpu2, j.namaGpu2] = [g.gpu, rapi, "", ""];   // browser cuma melihat yang sedang dipakai
     dapat.push(`grafis ${rapi}`);
     // Grafis bawaan memberi tahu merek prosesornya
-    if (g.cpu && (!g.tebak || PROSESOR[j.cpu].merek !== PROSESOR[g.cpu].merek || cekKombinasi(j))) {
+    if (g.cpu && (!j.asli.includes("cpu") || !g.tebak || PROSESOR[j.cpu].merek !== PROSESOR[g.cpu].merek || cekKombinasi(j))) {
       j.cpu = g.cpu; j.gen = g.gen || (g.cpu === "core" ? "6" : ""); j.gen = genDari(j).v; j.namaCpu = "";
       dapat.push(`prosesor ${genDari(j).s} (dari tipe grafisnya)`);
     }
     if (g.tebak) cekSeri = " Seri prosesornya masih perkiraan.";
   }
   keadaan.pesanGpu = "";
-  const thread = navigator.hardwareConcurrency, calon = g && thread ? kandidatCpu(nama, thread, await pastiLaptop()) : [];
+  const thread = threadBrowser(), calon = g && thread ? kandidatCpu(nama, thread, await pastiLaptop()) : [];
   if (thread) dapat.push(`${thread} thread`);
   if (calon.length) {
     const c = bacaCpu(calon[0]);
@@ -66,11 +69,12 @@ async function deteksi() {
     if (lama >= 0) dapat.splice(lama, 1);
     cekSeri = calon.length === 1 ? ` Dari dua petunjuk itu, prosesormu hampir pasti ${j.namaCpu}.` : "";
   }
+  catatBacaan(j, [(calon.length || g?.cpu) && "cpu", g && !GRAFIS[g.gpu].pisah && "gpu", ram && "ram"]);
   tampilKandidat(calon.length > 1 ? calon : [], thread);
   $("pesanDeteksi").textContent = (dapat.length ? `Kebaca: ${dapat.join(", ")}.${cekSeri}` : "Browsermu menyembunyikan spek perangkat.") +
-    (os?.jenis === "mac" ? " Rekomendasi di sini disusun buat komputer biasa, jadi belum tentu cocok buat Mac."
+    (os?.jenis === "mac" ? " Browser nggak bisa membedakan Mac asli dan Hackintosh. Jalankan perintah di \u201cIsi otomatis dengan tempel spek\u201d di bawah, dari situ ketahuan."
                          : " Buat disk dan tipe yang pasti, buka \u201cIsi otomatis dengan tempel spek\u201d di bawah.");
-  pilihSistem(os?.jenis === "linux" ? "linux" : "windows");
+  pilihSistem(["linux", "mac"].includes(os?.jenis) ? os.jenis : "windows");
   $("tempel").open = true;
   kabari({ form: true });
 }

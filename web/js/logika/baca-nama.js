@@ -154,7 +154,7 @@ export function rapikanNamaCpu(teks) {
 }
 export function rapikanNamaGpu(teks) {
   let t = rapikan(teks).replace(/^gpu\s*:\s*/i, "").trim(), m;
-  if ((m = t.match(/^angle \([^,]+, (.+?)(?: \(0x|,? direct3d| \(radeonsi|, opengl|$)/i))) t = m[1];
+  if ((m = t.match(/^angle \([^,]+, (?:angle metal renderer: )?(.+?)(?: \(0x|,? direct3d| \(radeonsi|, opengl|, unspecified|$)/i))) t = m[1];
   if (/controller\s*:/i.test(t)) {
     const kurung = [...t.matchAll(/\[([^\]]+)\]/g)].map(x => x[1]).filter(x => x !== "AMD/ATI").pop();
     const merek = /nvidia/i.test(t) ? "NVIDIA" : /amd/i.test(t) ? "AMD" : "Intel";

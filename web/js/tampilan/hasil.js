@@ -27,6 +27,8 @@ export function gambarHasil(juara, kompromi) {
   }
   $("barNama").textContent = namaPenuh(os);
   $("sipJuara").textContent = os.sip;
+  const kurang = keadaan.jawaban.belum.map(f => ({ cpu: "prosesor", gpu: "grafis", ram: "RAM", disk: "disk" })[f]);
+  $("sementara").textContent = kurang.length ? `Hasil sementara: ${kurang.join(", ")} belum diketahui, jadi dihitung dengan perkiraan yang umum. Isi di atas supaya pas.` : "";
   $("osKini").textContent = teksOS(keadaan.jawaban.osKini, os);
   $("plusJuara").innerHTML = li(juara.plus);
   $("minusJuara").innerHTML = li(juara.minus);

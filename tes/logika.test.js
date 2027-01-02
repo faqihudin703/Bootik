@@ -1,3 +1,4 @@
+import { catatBacaan, sudahDiisi } from "../web/js/logika/perangkat.js";
 /* Jalankan dengan: npm run tes (butuh Node 22 ke atas, tanpa memasang apa pun) */
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -5,7 +6,7 @@ import { cariDataGame, pasangData } from "../web/js/data/gudang.js";
 import statis from "../web/js/data/statis.js";
 import { APLIKASI, ringkasAplikasi } from "../web/js/data/aplikasi.js";
 import { CONTOH, PILIHAN } from "../web/js/data/pertanyaan.js";
-import { bacaCpu, bacaGpu } from "../web/js/logika/baca-nama.js";
+import { bacaCpu, bacaGpu, rapikanNamaGpu } from "../web/js/logika/baca-nama.js";
 import { bacaSpek } from "../web/js/logika/baca-spek.js";
 import { nilaiGame } from "../web/js/logika/game.js";
 import { diDesktop } from "../web/js/logika/bentuk.js";
@@ -226,4 +227,34 @@ test("catatan dan angka dari database langsung dipakai", () => {
   const tua = hitung({ ...isi, cpu: "core", gen: "2", namaCpu: "i5-2520M", gpu: "hd4" }), arch = [...tua.lolos, ...tua.gugur].find(x => x.os.id === "arch");
   assert.ok(arch.rinci.some(r => r.label === "Uji" && r.poin === -9) && arch.minus.includes("i5-2520M kurang pas."));
   pasangData(statis);
+});
+
+test("kotak tempel membedakan Hackintosh dan Mac asli", () => {
+  const h = bacaSpek("CPU: AMD Ryzen 5 PRO 4650U with Radeon Graphics\nARCH: 64\nRAM: 14.0 GB\n          Type: DDR4\nGPU: AMD Radeon RX Vega 64\nDISK: SSD 238 GB\nOS: macOS 26.1\nSMC: VirtualSMC");
+  assert.deepEqual([h.mac, h.cpu, h.gen, h.gpu, h.gpu2, h.ram, h.tipeRam, h.disk, h.os.jenis], ["hackintosh", "ryzen", "4000", "radeong", undefined, 16, "4", 256, "mac"]);
+  assert.equal(bacaSpek("CPU: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz\nRAM: 8.0 GB\nOS: macOS 15.1\nSMC: FakeSMC").mac, "hackintosh");
+  assert.equal(bacaSpek("CPU: Intel(R) Core(TM) i5-8259U CPU @ 2.30GHz\nRAM: 8.0 GB\nOS: macOS 15.1").mac, "intel");
+  const apple = bacaSpek("CPU: Apple M2\nRAM: 8.0 GB\nOS: macOS 26.1");
+  assert.deepEqual([apple.mac, apple.cpu, apple.ram], ["apple", undefined, undefined]);
+  assert.equal(bacaSpek("CPU: AMD Ryzen 5 4650U\nOS: Microsoft Windows 10 Pro").mac, undefined);
+});
+
+test("hasil perintah macOS dari Hackintosh sungguhan", () => {
+  const h = bacaSpek("CPU: AMD Ryzen 5 PRO 4650U with Radeon Graphics\nARCH: 64\nRAM: 16.0 GB\n          Type: DDR4\nGPU: AMD Radeon Pro Graphics\nDISK: SSD 238 GB\nDISK: SSD 238 GB\nOS: macOS 26.7.5\nSMC: VirtualSMC");
+  assert.deepEqual([h.mac, h.namaCpu, h.gpu, h.namaGpu, h.ram, h.tipeRam, h.disk, h.jumlahDisk], ["hackintosh", "AMD Ryzen 5 PRO 4650U", "radeong", "AMD Radeon Vega 6", 16, "4", 256, 2]);
+});
+
+test("nama grafis dari Chrome di macOS dirapikan", () => {
+  assert.equal(rapikanNamaGpu("ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 560X, Unspecified Version)"), "AMD Radeon Pro 560X");
+  assert.equal(rapikanNamaGpu("ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)"), "NVIDIA GeForce RTX 3060");
+});
+
+test("yang nggak kebaca ditandai belum diketahui, isian sendiri nggak ditimpa", () => {
+  const j = structuredClone(CONTOH.lama);
+  catatBacaan(j, ["ram", false]);
+  assert.deepEqual([j.belum, j.cpu, j.gpu, j.tipeDisk, j.disk], [["cpu", "gpu", "disk"], "tahu", "tahu", "ssd", 256]);
+  sudahDiisi(j, "disk");
+  j.disk = 1000;
+  catatBacaan(j, ["ram"]);
+  assert.deepEqual([j.belum, j.disk], [["cpu", "gpu"], 1000]);
 });

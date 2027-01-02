@@ -73,11 +73,12 @@ export function gambarLayar(os) {
 
 export function gambarStiker() {
   const j = keadaan.jawaban;
+  const atau = (f, teks, isi) => j.belum.includes(f) ? `${teks} belum diketahui` : isi;
   const baris = [
-    `RAM ${tulisRam(j.ram)}${j.tipeRam === "tahu" ? "" : ` ${teksOpsi("tipeRam", j.tipeRam)}`}`,
-    (j.namaCpu || genDari(j).s).replace(/^(AMD|Intel) (?=\w+ )/, ""),
-    `${j.tipeDisk.toUpperCase()} ${tulisDisk(j.disk)}`,
-    (j.gpu2 ? j.namaGpu2 || GRAFIS[j.gpu2].s : j.namaGpu || GRAFIS[j.gpu].s).replace(/^(AMD|NVIDIA) (?=\w+ )|GeForce | Laptop GPU| Graphics(?= )/g, "")
+    atau("ram", "RAM", `RAM ${tulisRam(j.ram)}${j.tipeRam === "tahu" ? "" : ` ${teksOpsi("tipeRam", j.tipeRam)}`}`),
+    atau("cpu", "CPU", (j.namaCpu || genDari(j).s).replace(/^(AMD|Intel) (?=\w+ )/, "")),
+    atau("disk", "Disk", `${j.tipeDisk.toUpperCase()} ${tulisDisk(j.disk)}`),
+    atau("gpu", "Grafis", (j.gpu2 ? j.namaGpu2 || GRAFIS[j.gpu2].s : j.namaGpu || GRAFIS[j.gpu].s).replace(/^(AMD|NVIDIA) (?=\w+ )|GeForce | Laptop GPU| Graphics(?= )/g, ""))
   ];
   $("stiker").innerHTML = `<rect x="34" y="470" width="194" height="98" rx="6" fill="#fff"/><rect x="34" y="470" width="10" height="98" fill="#ddb27d"/>` +
     baris.map((t, i) => `<text x="54" y="${492 + i * 23}" font-size="${Math.min(20, 330 / t.length)}" font-weight="${i ? 500 : 700}" fill="#1d2b31">${aman(t)}</text>`).join("");

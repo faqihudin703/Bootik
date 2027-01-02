@@ -31,6 +31,22 @@ export function lengkapi(j) {
   };
 }
 
+/* Isian spek yang bisa belum diketahui. "asli" datang dari pengguna atau perangkatnya, "belum" nggak kebaca.
+   Yang belum diketahui nilainya dianggap yang umum, supaya hasil sementaranya nggak aneh. */
+export const ISIAN = ["cpu", "gpu", "ram", "disk"];
+const ANGGAPAN = { cpu: { cpu: "tahu", gen: "3", namaCpu: "" }, gpu: { gpu: "tahu", namaGpu: "", gpu2: "", namaGpu2: "", memori: null }, ram: { tipeRam: "tahu" }, disk: { tipeDisk: "ssd", disk: 256 } };
+
+export function sudahDiisi(j, ...isian) {
+  const baru = isian.filter(Boolean);
+  j.asli = [...new Set([...j.asli, ...baru])];
+  j.belum = j.belum.filter(x => !baru.includes(x));
+}
+/* Dipanggil sesudah membaca perangkat atau tempelan, dengan daftar yang berhasil kebaca */
+export function catatBacaan(j, kebaca) {
+  sudahDiisi(j, ...kebaca);
+  for (const f of ISIAN) if (!j.asli.includes(f) && !j.belum.includes(f)) { j.belum.push(f); Object.assign(j, ANGGAPAN[f]); }
+}
+
 /* Isi grafis bawaan dari prosesornya. Hasilnya kalimat buat pengguna. */
 export function isiBawaan(j) {
   const b = grafisBawaan(j.cpu, j.gen, j.namaCpu), sebut = j.namaCpu || genDari(j).s;

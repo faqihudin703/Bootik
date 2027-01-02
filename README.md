@@ -21,6 +21,10 @@ Banyak komputer lama nggak lolos syarat Windows 11, sementara pilihan distro Lin
 - **Distronya bisa ditambah** lewat bot, misalnya Manjaro atau Kali Linux, tanpa mengubah kode.
 - **Memperbarui data sendiri** tiap hari dari situs resmi OS, Steam, dan endoflife.date.
 
+Di macOS, tempel spek juga membedakan Hackintosh dari Mac asli. Gambar ini dari satu Hackintosh (Ryzen 5 PRO 4650U) di Safari. Di Mac asli belum dicoba.
+
+![Hasil tempel spek dari Hackintosh di Safari](docs/hackintosh.png)
+
 ## Mencoba di komputer sendiri
 
 **Halamannya saja**, tanpa backend:

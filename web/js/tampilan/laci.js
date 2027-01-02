@@ -7,7 +7,7 @@ import { PROSESOR } from "../data/prosesor.js";
 import { kabari, keadaan } from "../keadaan.js";
 import { bacaCpu, bacaGpu, rapikanNamaCpu, rapikanNamaGpu } from "../logika/baca-nama.js";
 import { grafisBawaan } from "../logika/igpu.js";
-import { isiBawaan, selaraskan } from "../logika/perangkat.js";
+import { isiBawaan, selaraskan, sudahDiisi } from "../logika/perangkat.js";
 import { aman, awalBesar } from "../util.js";
 import { $ } from "./dom.js";
 import { isiDaftar } from "./form.js";
@@ -126,11 +126,12 @@ export function pasangLaci() {
       return;
     }
     const nama = b.dataset.nama || "";
-    if (mode === "cpu") { [j.cpu, j.gen] = b.dataset.v.split("|"); j.namaCpu = nama; keadaan.pesanGpu = isiBawaan(j); }
+    if (mode === "cpu") { [j.cpu, j.gen] = b.dataset.v.split("|"); j.namaCpu = nama; keadaan.pesanGpu = isiBawaan(j); sudahDiisi(j, "cpu", j.gpu !== "tahu" && "gpu"); }
     if (mode === "gpu" || mode === "gpu2") {
       // Kartu terpisah selalu masuk tempat kedua, walau diketik di laci yang pertama
       if (!b.dataset.v || GRAFIS[b.dataset.v].pisah) { [j.gpu2, j.namaGpu2] = [b.dataset.v, nama]; keadaan.pesanGpu = ""; }
       else { [j.gpu, j.namaGpu] = [b.dataset.v, nama]; keadaan.pesanGpu = selaraskan(j); }
+      sudahDiisi(j, "gpu", keadaan.pesanGpu && "cpu");
     }
     if (mode === "edisi") keadaan.edisiPilihan[keadaan.hasil.os.id] = b.dataset.v;
     bootstrap.Offcanvas.getOrCreateInstance($("laci")).hide();

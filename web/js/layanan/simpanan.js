@@ -5,7 +5,7 @@ import { LANGKAH_RAM, PILIHAN, langkahTerdekat } from "../data/pertanyaan.js";
 import { PROSESOR, genDari } from "../data/prosesor.js";
 import { keadaan } from "../keadaan.js";
 import { bacaOS } from "../logika/os-kini.js";
-import { isiBawaan } from "../logika/perangkat.js";
+import { ISIAN, isiBawaan } from "../logika/perangkat.js";
 
 const KUNCI = "pasang-os-apa";
 
@@ -45,5 +45,6 @@ export function terapkan(s) {
   const m = s.memori;
   j.memori = m && m.vram > 0 && m.vram < 512 && m.pinjam >= 0 && m.pinjam < 512 ? { vram: +m.vram, pinjam: +m.pinjam, gpu: String(m.gpu), cpu: String(m.cpu) } : null;
   j.saklar32 = s.saklar32 === true;
+  for (const k of ["belum", "asli"]) j[k] = ISIAN.filter(f => Array.isArray(s[k]) && s[k].includes(f));
   j.osKini = s.osKini ? bacaOS(String(s.osKini.nama)) : null;
 }

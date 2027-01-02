@@ -33,14 +33,28 @@ function bacaTipeRam(teks) {
   return /^memory_device_\d+_type=ddr\s*$/im.test(teks) ? "1" : undefined;
 }
 
+/* Dari perintah macOS. Mac nggak pernah pakai prosesor AMD, sedangkan VirtualSMC dan FakeSMC
+   meniru chip SMC yang di Mac asli memang ada, jadi keduanya tanda Hackintosh. */
+function jenisMac(teks) {
+  const cpu = teks.match(/^cpu\s*:\s*(.+)$/im)?.[1];
+  if (!cpu || !/^os\s*:\s*mac ?os/im.test(teks)) return;
+  if (/^apple\b/i.test(cpu)) return "apple";
+  return /^smc\s*:/im.test(teks) || /\bamd\b/i.test(cpu) ? "hackintosh" : "intel";
+}
+
 /* ---------- Kotak tempel ----------
    Menerima hasil perintah di atas, atau tulisan bebas seperti
    "Ryzen 5 4650U, RAM 16 GB, SSD 512 GB". */
 export function bacaSpek(mentah) {
-  const teks = rapikan(mentah.slice(0, 20000)), baris = teks.split(/\r?\n/).map(b => b.trim()).filter(Boolean);
+  let teks = rapikan(mentah.slice(0, 20000));
+  const mac = jenisMac(teks);
+  // Di Hackintosh, nama grafis bawaan AMD sering dipalsukan driver tambahan. Prosesornya yang lebih bisa dipercaya.
+  if (mac === "hackintosh" && /^cpu\s*:.*radeon/im.test(teks)) teks = teks.replace(/^\s*gpu\s*:.*(radeon|amd).*$/gim, "");
+  const baris = teks.split(/\r?\n/).map(b => b.trim()).filter(Boolean);
   const label = pola => baris.filter(b => pola.test(b)).map(b => b.replace(/^[^:=]*[:=]\s*/, ""));
-  const h = {};
+  const h = mac ? { mac } : {};
   let m;
+  if (mac === "apple") return { mac, os: bacaOS("macOS") };   // chip Apple nggak bisa dipasangi yang ada di daftar ini
 
   // Kartu grafis
   const barisGpu = baris.filter(b => /^gpu\s*:|vga compatible|3d controller|display controller/i.test(b));

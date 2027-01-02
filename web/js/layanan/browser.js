@@ -17,6 +17,10 @@ export async function osBrowser() {
   return /Linux|X11/.test(ua) ? bacaOS("Linux") : null;
 }
 
+/* Di macOS angkanya nggak bisa dipegang: Safari membatasinya, dan Chrome bisa melaporkan jumlah core
+   fisik alih-alih thread. Jadi di sana dianggap nggak terbaca (0). */
+export const threadBrowser = () => /Macintosh/.test(navigator.userAgent) ? 0 : navigator.hardwareConcurrency;
+
 export function namaGpuBrowser() {
   try {
     const gl = document.createElement("canvas").getContext("webgl");

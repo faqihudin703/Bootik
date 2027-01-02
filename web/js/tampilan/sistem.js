@@ -1,13 +1,15 @@
-/* Pilihan Windows atau Linux di kotak tempel, dan perintah yang disalin. */
+/* Pilihan Windows, Linux, atau macOS di kotak tempel, dan perintah yang disalin. */
 import { PERINTAH } from "../data/perintah.js";
 import { $, salin } from "./dom.js";
 
 export function pilihSistem(s) {
   document.querySelectorAll("[data-sistem]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sistem === s));
   $("perintah").textContent = PERINTAH[s];
-  $("caraBuka").textContent = s === "windows"
-    ? "Klik kanan tombol Start, buka Terminal atau Windows PowerShell, lalu tempel perintah ini dan tekan Enter."
-    : "Buka terminal, tempel perintah ini, lalu tekan Enter.";
+  $("caraBuka").textContent = {
+    windows: "Klik kanan tombol Start, buka Terminal atau Windows PowerShell, lalu tempel perintah ini dan tekan Enter.",
+    linux: "Buka terminal, tempel perintah ini, lalu tekan Enter.",
+    mac: "Tekan Cmd + Spasi, buka Terminal, tempel perintah ini, lalu tekan Enter. Bisa buat Hackintosh maupun Mac asli."
+  }[s];
 }
 
 export function pasangSistem() {

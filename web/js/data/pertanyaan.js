@@ -44,7 +44,7 @@ export const CONTOH = {
   gaming: { ram: 16, cpu: "ryzen", gen: "7000", gpu: "radeong", gpu2: "rx7000", tipeDisk: "ssd", disk: 1000, namaCpu: "Ryzen 5 7600", guna: { game: 3, web: 1 }, wajib: { steam: 3 }, game: { zzz: 2, eldenring: 2 }, level: 1 },
   jadul:  { ram: 1, cpu: "atom", gen: "32", gpu: "gma", gpu2: "", tipeDisk: "hdd", disk: 64, guna: { web: 2 }, wajib: {}, game: {}, level: 2 }
 };
-for (const k in CONTOH) CONTOH[k] = { tipeRam: "tahu", sikap: "ganti", gaya: "bebas", saklar32: false, namaCpu: "", namaGpu: "", namaGpu2: "", ...CONTOH[k] };
+for (const k in CONTOH) CONTOH[k] = { tipeRam: "tahu", sikap: "ganti", gaya: "bebas", saklar32: false, namaCpu: "", namaGpu: "", namaGpu2: "", belum: [], asli: [], ...CONTOH[k] };
 
 /* Versi pendeknya, untuk dipakai di tengah kalimat */
 export function teksOpsi(grup, v) {

@@ -893,6 +893,11 @@ pub fn saring_jawaban(v: &Value) -> Option<Value> {
         }
         bersih.insert(k.into(), Value::Object(m.clone()));
     }
+    // Isian spek yang belum diketahui, supaya tautannya nggak memperlihatkan perkiraan seolah pasti
+    if let Some(a) = asal.get("belum").and_then(Value::as_array) {
+        let belum: Vec<&str> = ["cpu", "gpu", "ram", "disk"].into_iter().filter(|f| a.iter().any(|v| v == f)).collect();
+        bersih.insert("belum".into(), json!(belum));
+    }
     Some(Value::Object(bersih))
 }
 
